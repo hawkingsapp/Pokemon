@@ -1,0 +1,472 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Pokédex 151 Checklist</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <style>
+    * { -webkit-tap-highlight-color: transparent; }
+    .poke-card {
+      transition: transform 0.12s ease, background-color 0.2s ease, border-color 0.2s ease;
+    }
+    .poke-card:active {
+      transform: scale(0.95);
+    }
+    .poke-card.caught {
+      background-color: #ecfdf5;
+      border-color: #10b981;
+    }
+    .poke-card.caught img {
+      filter: none;
+      opacity: 1;
+    }
+    .poke-card:not(.caught) img {
+      filter: grayscale(85%);
+      opacity: 0.45;
+    }
+    .check-badge {
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+    .poke-card.caught .check-badge {
+      opacity: 1;
+      transform: scale(1);
+    }
+    .poke-card:not(.caught) .check-badge {
+      opacity: 0;
+      transform: scale(0.5);
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen pb-20 font-sans">
+
+  <!-- Header fisso -->
+  <header class="sticky top-0 z-30 bg-red-600 text-white shadow-md">
+    <div class="max-w-4xl mx-auto px-3 py-3">
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <div class="w-8 h-8 rounded-full bg-white border-4 border-slate-900 flex items-center justify-center shrink-0">
+            <div class="w-2.5 h-2.5 rounded-full bg-slate-900"></div>
+          </div>
+          <h1 class="text-lg font-extrabold tracking-tight leading-none">Pokédex 151</h1>
+        </div>
+        <div class="flex items-center gap-1.5">
+          <button onclick="openModal('codeModal')" class="bg-red-700 hover:bg-red-800 active:bg-red-900 text-xs font-semibold px-3 py-1.5 rounded-lg border border-red-400/50 transition">
+            Codice / Link
+          </button>
+        </div>
+      </div>
+
+      <!-- Barra Profilo Utente -->
+      <div class="mt-2.5 flex items-center gap-2 bg-red-700/60 p-1.5 rounded-xl">
+        <span class="text-xs font-medium pl-1.5 shrink-0">Profilo:</span>
+        <select id="profileSelect" onchange="switchProfile(this.value)" class="flex-1 bg-white text-slate-800 text-xs font-bold px-2.5 py-1.5 rounded-lg outline-none"></select>
+        <button onclick="createProfilePrompt()" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg shrink-0">
+          + Nuovo
+        </button>
+        <button onclick="deleteCurrentProfile()" title="Elimina profilo" class="bg-red-800 hover:bg-red-900 text-white text-xs font-bold px-2 py-1.5 rounded-lg shrink-0">
+          🗑️
+        </button>
+      </div>
+
+      <!-- Progresso -->
+      <div class="mt-2.5">
+        <div class="flex justify-between text-xs font-semibold mb-1">
+          <span id="progressText">0 / 151 presi</span>
+          <span id="progressPercent">0%</span>
+        </div>
+        <div class="w-full h-2.5 bg-red-900/40 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Controlli: Ricerca e Filtri -->
+  <main class="max-w-4xl mx-auto px-3 pt-3">
+    <div class="flex flex-col sm:flex-row gap-2 mb-3">
+      <input
+        id="searchInput"
+        type="text"
+        placeholder="Cerca per nome o numero (es. 25, Pikachu)..."
+        oninput="renderGrid()"
+        class="flex-1 bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-red-500"
+      />
+      <div class="grid grid-cols-3 gap-1.5 bg-slate-200 p-1 rounded-xl shrink-0">
+        <button onclick="setFilter('all')" id="filter-all" class="filter-btn text-xs font-bold py-1.5 px-3 rounded-lg bg-white text-slate-800 shadow-sm">Tutti</button>
+        <button onclick="setFilter('caught')" id="filter-caught" class="filter-btn text-xs font-bold py-1.5 px-3 rounded-lg text-slate-600">Presi</button>
+        <button onclick="setFilter('missing')" id="filter-missing" class="filter-btn text-xs font-bold py-1.5 px-3 rounded-lg text-slate-600">Mancanti</button>
+      </div>
+    </div>
+
+    <!-- Griglia Pokémon -->
+    <div id="pokemonGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2.5"></div>
+  </main>
+
+  <!-- Modale Codice Personale / Link -->
+  <div id="codeModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-2xl shadow-xl p-5">
+      <div class="flex justify-between items-center mb-3">
+        <h2 class="text-lg font-extrabold text-slate-800">Salva o Carica Codice</h2>
+        <button onclick="closeModal('codeModal')" class="text-slate-400 hover:text-slate-600 text-2xl leading-none">&times;</button>
+      </div>
+
+      <p class="text-xs text-slate-600 mb-3">
+        Ogni profilo ha un <strong>codice univoco</strong> che racchiude tutti i 151 Pokémon spuntati. Condividilo o salvalo per non perdere mai i tuoi progressi (anche cambiando telefono!).
+      </p>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Il tuo codice attuale (<span id="modalProfileName"></span>):</label>
+          <div class="flex gap-2">
+            <input id="exportCodeInput" type="text" readonly class="flex-1 bg-slate-100 border border-slate-300 rounded-lg px-2.5 py-2 text-xs font-mono select-all" />
+            <button onclick="copyText('exportCodeInput', 'Codice copiato!')" class="bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold px-3 py-2 rounded-lg shrink-0">Copia</button>
+          </div>
+        </div>
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Link diretto alla tua collezione:</label>
+          <div class="flex gap-2">
+            <input id="exportLinkInput" type="text" readonly class="flex-1 bg-slate-100 border border-slate-300 rounded-lg px-2.5 py-2 text-xs font-mono select-all" />
+            <button onclick="copyText('exportLinkInput', 'Link copiato!')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold px-3 py-2 rounded-lg shrink-0">Copia Link</button>
+          </div>
+        </div>
+
+        <hr class="border-slate-200" />
+
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1">Carica un codice esistente nel profilo attuale:</label>
+          <div class="flex gap-2">
+            <input id="importCodeInput" type="text" placeholder="Incolla qui il codice..." class="flex-1 bg-white border border-slate-300 rounded-lg px-2.5 py-2 text-xs font-mono" />
+            <button onclick="importFromCode()" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-3 py-2 rounded-lg shrink-0">Carica</button>
+          </div>
+        </div>
+
+        <div class="pt-2 flex justify-between items-center">
+          <button onclick="resetCurrentCollection()" class="text-xs font-semibold text-red-600 hover:underline">Azzera spunte profilo</button>
+          <button onclick="closeModal('codeModal')" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-bold px-4 py-2 rounded-lg">Chiudi</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast notifica -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
+
+  <script>
+    const POKEMON_151 = [
+      "Bulbasaur","Ivysaur","Venusaur","Charmander","Charmeleon","Charizard","Squirtle","Wartortle","Blastoise",
+      "Caterpie","Metapod","Butterfree","Weedle","Kakuna","Beedrill","Pidgey","Pidgeotto","Pidgeot",
+      "Rattata","Raticate","Spearow","Fearow","Ekans","Arbok","Pikachu","Raichu","Sandshrew","Sandslash",
+      "Nidoran♀","Nidorina","Nidoqueen","Nidoran♂","Nidorino","Nidoking","Clefairy","Clefable","Vulpix","Ninetales",
+      "Jigglypuff","Wigglytuff","Zubat","Golbat","Oddish","Gloom","Vileplume","Paras","Parasect","Venonat","Venomoth",
+      "Diglett","Dugtrio","Meowth","Persian","Psyduck","Golduck","Mankey","Primeape","Growlithe","Arcanine",
+      "Poliwag","Poliwhirl","Poliwrath","Abra","Kadabra","Alakazam","Machop","Machoke","Machamp","Bellsprout",
+      "Weepinbell","Victreebel","Tentacool","Tentacruel","Geodude","Graveler","Golem","Ponyta","Rapidash","Slowpoke",
+      "Slowbro","Magnemite","Magneton","Farfetch'd","Doduo","Dodrio","Seel","Dewgong","Grimer","Muk","Shellder",
+      "Cloyster","Gastly","Haunter","Gengar","Onix","Drowzee","Hypno","Krabby","Kingler","Voltorb","Electrode",
+      "Exeggcute","Exeggutor","Cubone","Marowak","Hitmonlee","Hitmonchan","Lickitung","Koffing","Weezing","Rhyhorn",
+      "Rhydon","Chansey","Tangela","Kangaskhan","Horsea","Seadra","Goldeen","Seaking","Staryu","Starmie","Mr. Mime",
+      "Scyther","Jynx","Electabuzz","Magmar","Pinsir","Tauros","Magikarp","Gyarados","Lapras","Ditto","Eevee",
+      "Vaporeon","Jolteon","Flareon","Porygon","Omanyte","Omastar","Kabuto","Kabutops","Aerodactyl","Snorlax",
+      "Articuno","Zapdos","Moltres","Dratini","Dragonair","Dragonite","Mewtwo","Mew"
+    ];
+
+    const STORAGE_KEY_PROFILES = "pokedex151_profiles_v1";
+    const STORAGE_KEY_ACTIVE = "pokedex151_active_profile_v1";
+
+    let profiles = {};
+    let activeProfile = "Il mio Pokédex";
+    let currentFilter = "all";
+
+    function loadState() {
+      try {
+        const savedProfiles = localStorage.getItem(STORAGE_KEY_PROFILES);
+        profiles = savedProfiles ? JSON.parse(savedProfiles) : {};
+      } catch (e) {
+        profiles = {};
+      }
+
+      if (Object.keys(profiles).length === 0) {
+        profiles["Il mio Pokédex"] = [];
+      }
+
+      const savedActive = localStorage.getItem(STORAGE_KEY_ACTIVE);
+      if (savedActive && profiles[savedActive]) {
+        activeProfile = savedActive;
+      } else {
+        activeProfile = Object.keys(profiles)[0];
+      }
+
+      // Controlla se nell'URL c'è un codice condiviso (?code=...)
+      const urlParams = new URLSearchParams(window.location.search);
+      const sharedCode = urlParams.get("code");
+      const sharedName = urlParams.get("name");
+      if (sharedCode) {
+        const decoded = decodeCollection(sharedCode);
+        if (decoded) {
+          const targetName = sharedName ? sharedName.trim() : "Profilo dal Link";
+          if (!profiles[targetName] || confirm(`Trovata una collezione nel link (${decoded.length}/151). Vuoi caricarla nel profilo "${targetName}"?`)) {
+            profiles[targetName] = decoded;
+            activeProfile = targetName;
+            saveState();
+            showToast(`Collezione "${targetName}" caricata!`);
+          }
+          // Pulisce la barra URL per evitare ri-caricamenti continui al refresh
+          window.history.replaceState({}, document.title, window.location.pathname);
+        }
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY_PROFILES, JSON.stringify(profiles));
+      localStorage.setItem(STORAGE_KEY_ACTIVE, activeProfile);
+    }
+
+    // Codifica un array di ID (1..151) in una stringa Base64 compatta (19 byte = 152 bit)
+    function encodeCollection(ids) {
+      const bytes = new Uint8Array(19);
+      const set = new Set(ids);
+      for (let i = 1; i <= 151; i++) {
+        if (set.has(i)) {
+          const idx = i - 1;
+          bytes[Math.floor(idx / 8)] |= (1 << (idx % 8));
+        }
+      }
+      let binary = "";
+      for (let b of bytes) binary += String.fromCharCode(b);
+      return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    function decodeCollection(str) {
+      try {
+        let base64 = str.trim().replace(/-/g, "+").replace(/_/g, "/");
+        while (base64.length % 4) base64 += "=";
+        const binary = atob(base64);
+        if (binary.length !== 19) return null;
+        const ids = [];
+        for (let i = 1; i <= 151; i++) {
+          const idx = i - 1;
+          const byte = binary.charCodeAt(Math.floor(idx / 8));
+          if ((byte & (1 << (idx % 8))) !== 0) {
+            ids.push(i);
+          }
+        }
+        return ids;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function updateProfileDropdown() {
+      const select = document.getElementById("profileSelect");
+      select.innerHTML = "";
+      Object.keys(profiles).forEach(name => {
+        const opt = document.createElement("option");
+        opt.value = name;
+        opt.textContent = `${name} (${profiles[name].length}/151)`;
+        if (name === activeProfile) opt.selected = true;
+        select.appendChild(opt);
+      });
+    }
+
+    function switchProfile(name) {
+      if (profiles[name]) {
+        activeProfile = name;
+        saveState();
+        renderGrid();
+      }
+    }
+
+    function createProfilePrompt() {
+      const name = prompt("Inserisci il nome del nuovo profilo (es. Marco, Luca):");
+      if (!name || !name.trim()) return;
+      const cleanName = name.trim();
+      if (profiles[cleanName]) {
+        showToast("Questo profilo esiste già!");
+        return;
+      }
+      profiles[cleanName] = [];
+      activeProfile = cleanName;
+      saveState();
+      updateProfileDropdown();
+      renderGrid();
+      showToast(`Profilo "${cleanName}" creato!`);
+    }
+
+    function deleteCurrentProfile() {
+      const names = Object.keys(profiles);
+      if (names.length <= 1) {
+        showToast("Devi mantenere almeno un profilo.");
+        return;
+      }
+      if (confirm(`Vuoi davvero eliminare il profilo "${activeProfile}" e tutte le sue spunte?`)) {
+        delete profiles[activeProfile];
+        activeProfile = Object.keys(profiles)[0];
+        saveState();
+        updateProfileDropdown();
+        renderGrid();
+        showToast("Profilo eliminato.");
+      }
+    }
+
+    function togglePokemon(id) {
+      const caught = new Set(profiles[activeProfile] || []);
+      if (caught.has(id)) {
+        caught.delete(id);
+      } else {
+        caught.add(id);
+      }
+      profiles[activeProfile] = Array.from(caught).sort((a, b) => a - b);
+      saveState();
+      updateProfileDropdown();
+      updateProgress();
+
+      const card = document.getElementById(`poke-${id}`);
+      if (card) {
+        card.classList.toggle("caught", caught.has(id));
+      }
+      if (currentFilter !== "all") {
+        renderGrid();
+      }
+    }
+
+    function setFilter(filter) {
+      currentFilter = filter;
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        btn.classList.remove("bg-white", "text-slate-800", "shadow-sm");
+        btn.classList.add("text-slate-600");
+      });
+      const activeBtn = document.getElementById(`filter-${filter}`);
+      activeBtn.classList.add("bg-white", "text-slate-800", "shadow-sm");
+      activeBtn.classList.remove("text-slate-600");
+      renderGrid();
+    }
+
+    function updateProgress() {
+      const count = (profiles[activeProfile] || []).length;
+      const pct = Math.round((count / 151) * 100);
+      document.getElementById("progressText").textContent = `${count} / 151 presi`;
+      document.getElementById("progressPercent").textContent = `${pct}%`;
+      document.getElementById("progressBar").style.width = `${pct}%`;
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("pokemonGrid");
+      const search = document.getElementById("searchInput").value.trim().toLowerCase();
+      const caughtSet = new Set(profiles[activeProfile] || []);
+
+      updateProgress();
+      grid.innerHTML = "";
+
+      POKEMON_151.forEach((name, index) => {
+        const id = index + 1;
+        const isCaught = caughtSet.has(id);
+        const numStr = String(id).padStart(3, "0");
+
+        if (currentFilter === "caught" && !isCaught) return;
+        if (currentFilter === "missing" && isCaught) return;
+        if (search && !name.toLowerCase().includes(search) && !String(id).includes(search) && !numStr.includes(search)) return;
+
+        const imgUrl = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
+
+        const card = document.createElement("button");
+        card.id = `poke-${id}`;
+        card.type = "button";
+        card.onclick = () => togglePokemon(id);
+        card.className = `poke-card relative flex flex-col items-center justify-between p-2 rounded-2xl border-2 bg-white border-slate-200 shadow-sm cursor-pointer ${isCaught ? "caught" : ""}`;
+
+        card.innerHTML = `
+          <div class="w-full flex justify-between items-center text-[10px] font-bold text-slate-400">
+            <span>#${numStr}</span>
+            <span class="check-badge w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs shadow-sm">✓</span>
+          </div>
+          <img src="${imgUrl}" alt="${name}" loading="lazy" class="w-20 h-20 object-contain my-1 pointer-events-none select-none" />
+          <span class="text-xs font-bold text-slate-700 truncate w-full text-center">${name}</span>
+        `;
+
+        grid.appendChild(card);
+      });
+    }
+
+    function openModal(id) {
+      const code = encodeCollection(profiles[activeProfile] || []);
+      const url = new URL(window.location.href);
+      url.searchParams.set("code", code);
+      url.searchParams.set("name", activeProfile);
+
+      document.getElementById("modalProfileName").textContent = activeProfile;
+      document.getElementById("exportCodeInput").value = code;
+      document.getElementById("exportLinkInput").value = url.toString();
+      document.getElementById("importCodeInput").value = "";
+
+      const modal = document.getElementById(id);
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeModal(id) {
+      const modal = document.getElementById(id);
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function copyText(inputId, msg) {
+      const input = document.getElementById(inputId);
+      input.select();
+      input.setSelectionRange(0, 99999);
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(input.value).then(() => showToast(msg));
+      } else {
+        document.execCommand("copy");
+        showToast(msg);
+      }
+    }
+
+    function importFromCode() {
+      const raw = document.getElementById("importCodeInput").value.trim();
+      if (!raw) {
+        showToast("Incolla prima un codice!");
+        return;
+      }
+      const decoded = decodeCollection(raw);
+      if (!decoded) {
+        showToast("Codice non valido!");
+        return;
+      }
+      profiles[activeProfile] = decoded;
+      saveState();
+      updateProfileDropdown();
+      renderGrid();
+      closeModal("codeModal");
+      showToast(`Caricati ${decoded.length} Pokémon in "${activeProfile}"!`);
+    }
+
+    function resetCurrentCollection() {
+      if (confirm(`Vuoi davvero azzerare tutte le spunte di "${activeProfile}"?`)) {
+        profiles[activeProfile] = [];
+        saveState();
+        updateProfileDropdown();
+        renderGrid();
+        closeModal("codeModal");
+        showToast("Spunte azzerate.");
+      }
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.remove("opacity-0");
+      toast.classList.add("opacity-100");
+      setTimeout(() => {
+        toast.classList.remove("opacity-100");
+        toast.classList.add("opacity-0");
+      }, 2200);
+    }
+
+    loadState();
+    updateProfileDropdown();
+    renderGrid();
+  </script>
+</body>
+</html>
