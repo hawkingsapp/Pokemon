@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="it" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Pokédex 151 Checklist</title>
+  <title>Pokédex Checklist</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <style>
     * { -webkit-tap-highlight-color: transparent; }
@@ -36,6 +36,30 @@
       opacity: 0;
       transform: scale(0.5);
     }
+
+    /* ---------- Tema scuro ---------- */
+    html.dark body { background: #111729; color: #f1f5f9; }
+    html.dark header { background: #111729; box-shadow: none; }
+    html.dark #controls { border-bottom: 1px solid #263044; padding-bottom: 14px; margin-bottom: 16px; }
+    html.dark #countPill { background: #202939; border: 1px solid #364153; }
+    html.dark .poke-card .text-slate-400 { color: #97a2b6; }
+    html.dark #codeModal { color: #1e293b; }
+    html.dark #titleNumber { color: #6ad09d; }
+    html.dark .bar { background: transparent; padding: 0; }
+    html.dark .bar > span, html.dark .bar > label { color: #94a3b8; padding-left: 2px; }
+    html.dark header select, html.dark #searchInput, html.dark .hbtn { background-color: #202939; border: 1px solid #374151; color: #f1f5f9; }
+    html.dark #searchInput::placeholder { color: #94a3b8; }
+    html.dark #progressTrack { background: #202939; border: 1px solid #374151; }
+    html.dark #progressBar { background: #55b685; }
+    html.dark #filters { background: transparent; padding: 0; gap: 8px; }
+    html.dark .filter-btn { background: #202939; border: 1px solid #374151; color: #cbd5e1; padding-top: 9px; padding-bottom: 9px; border-radius: 12px; }
+    html.dark .filter-btn.bg-white { background: #55b685; border-color: #6ad09d; color: #0f172a; }
+    html.dark .poke-card { background-color: #1b2434; border: 1px solid #313b4d; padding: 9px; }
+    html.dark .poke-card img { width: 6rem; height: 6rem; margin: 12px 0; }
+    html.dark .poke-card:not(.caught) img { filter: grayscale(100%); opacity: 0.6; }
+    html.dark .poke-card .poke-name { color: #f1f5f9; }
+    html.dark .poke-card.caught { background-color: #17382f; border-color: #55b685; }
+    html.dark .poke-card:not(.caught) .check-badge { opacity: 1; transform: none; background: transparent; color: transparent; border: 1px solid #475569; box-shadow: none; }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen pb-20 font-sans">
@@ -45,54 +69,57 @@
     <div class="max-w-4xl mx-auto px-3 py-3">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2">
-          <div class="w-8 h-8 rounded-full bg-white border-4 border-slate-900 flex items-center justify-center shrink-0">
-            <div class="w-2.5 h-2.5 rounded-full bg-slate-900"></div>
-          </div>
-          <h1 class="text-lg font-extrabold tracking-tight leading-none">Pokédex 151</h1>
+          <img id="logoBall" alt="" class="w-9 h-9 object-contain shrink-0" />
+          <h1 id="pageTitle" class="text-lg font-extrabold tracking-tight leading-none">Pokédex <span id="titleNumber">151</span></h1>
         </div>
         <div class="flex items-center gap-1.5">
-          <button onclick="openModal('codeModal')" class="bg-red-700 hover:bg-red-800 active:bg-red-900 text-xs font-semibold px-3 py-1.5 rounded-lg border border-red-400/50 transition">
-            Codice / Link
-          </button>
+          <span id="countPill" class="text-xs font-bold px-3 py-1.5 rounded-full whitespace-nowrap"><span id="progressText">0 / 151</span> (<span id="progressPercent">0.0%</span>)</span>
+        </div>
+      </div>
+
+      <!-- Progresso -->
+      <div class="mt-2.5">
+        <div id="progressTrack" class="w-full h-2.5 bg-red-900/40 rounded-full overflow-hidden">
+          <div id="progressBar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
         </div>
       </div>
 
       <!-- Barra Profilo Utente -->
-      <div class="mt-2.5 flex items-center gap-2 bg-red-700/60 p-1.5 rounded-xl">
+      <div class="mt-2.5 flex items-center gap-2 bg-red-700/60 p-1.5 rounded-xl bar">
         <span class="text-xs font-medium pl-1.5 shrink-0">Profilo:</span>
         <select id="profileSelect" onchange="switchProfile(this.value)" class="flex-1 bg-white text-slate-800 text-xs font-bold px-2.5 py-1.5 rounded-lg outline-none"></select>
         <button onclick="createProfilePrompt()" class="bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-bold px-2.5 py-1.5 rounded-lg shrink-0">
           + Nuovo
         </button>
-        <button onclick="deleteCurrentProfile()" title="Elimina profilo" class="bg-red-800 hover:bg-red-900 text-white text-xs font-bold px-2 py-1.5 rounded-lg shrink-0">
+        <button onclick="deleteCurrentProfile()" title="Elimina profilo" class="hbtn bg-red-800 hover:bg-red-900 text-white text-xs font-bold px-2 py-1.5 rounded-lg shrink-0">
           🗑️
         </button>
       </div>
 
-      <!-- Progresso -->
-      <div class="mt-2.5">
-        <div class="flex justify-between text-xs font-semibold mb-1">
-          <span id="progressText">0 / 151 presi</span>
-          <span id="progressPercent">0%</span>
-        </div>
-        <div class="w-full h-2.5 bg-red-900/40 rounded-full overflow-hidden">
-          <div id="progressBar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
-        </div>
+      <!-- Scelta generazione -->
+      <div class="mt-2 flex items-center gap-2 bg-red-700/60 p-1.5 rounded-xl bar">
+        <label for="genSelect" class="text-xs font-medium pl-1.5 shrink-0">Generazione:</label>
+        <select id="genSelect" onchange="switchGeneration(this.value)" class="flex-1 min-w-0 bg-white text-slate-800 text-xs font-bold px-2.5 py-1.5 rounded-lg outline-none"></select>
+        <button onclick="openModal('codeModal')" class="hbtn bg-red-700 hover:bg-red-800 active:bg-red-900 text-xs shrink-0 font-semibold px-3 py-1.5 rounded-lg border border-red-400/50 transition">Codice</button>
       </div>
+
     </div>
   </header>
 
   <!-- Controlli: Ricerca e Filtri -->
   <main class="max-w-4xl mx-auto px-3 pt-3">
-    <div class="flex flex-col sm:flex-row gap-2 mb-3">
+    <div id="controls" class="flex flex-col sm:flex-row gap-2 mb-3">
+      <div class="relative flex-1">
+      <svg class="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg>
       <input
         id="searchInput"
         type="text"
         placeholder="Cerca per nome o numero (es. 25, Pikachu)..."
         oninput="renderGrid()"
-        class="flex-1 bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-red-500"
+        class="w-full bg-white border border-slate-300 rounded-xl pl-10 pr-3.5 py-2.5 text-sm outline-none focus:ring-2 focus:ring-emerald-500"
       />
-      <div class="grid grid-cols-3 gap-1.5 bg-slate-200 p-1 rounded-xl shrink-0">
+      </div>
+      <div id="filters" class="grid grid-cols-3 gap-1.5 bg-slate-200 p-1 rounded-xl shrink-0">
         <button onclick="setFilter('all')" id="filter-all" class="filter-btn text-xs font-bold py-1.5 px-3 rounded-lg bg-white text-slate-800 shadow-sm">Tutti</button>
         <button onclick="setFilter('caught')" id="filter-caught" class="filter-btn text-xs font-bold py-1.5 px-3 rounded-lg text-slate-600">Presi</button>
         <button onclick="setFilter('missing')" id="filter-missing" class="filter-btn text-xs font-bold py-1.5 px-3 rounded-lg text-slate-600">Mancanti</button>
@@ -112,7 +139,7 @@
       </div>
 
       <p class="text-xs text-slate-600 mb-3">
-        Ogni profilo ha un <strong>codice univoco</strong> che racchiude tutti i 151 Pokémon spuntati. Condividilo o salvalo per non perdere mai i tuoi progressi (anche cambiando telefono!).
+        Ogni profilo ha un <strong>codice univoco</strong> che racchiude tutti i Pokémon spuntati, di ogni generazione. Condividilo o salvalo per non perdere mai i tuoi progressi (anche cambiando telefono!).
       </p>
 
       <div class="space-y-3">
@@ -154,30 +181,151 @@
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
 
   <script>
-    const POKEMON_151 = [
-      "Bulbasaur","Ivysaur","Venusaur","Charmander","Charmeleon","Charizard","Squirtle","Wartortle","Blastoise",
-      "Caterpie","Metapod","Butterfree","Weedle","Kakuna","Beedrill","Pidgey","Pidgeotto","Pidgeot",
-      "Rattata","Raticate","Spearow","Fearow","Ekans","Arbok","Pikachu","Raichu","Sandshrew","Sandslash",
-      "Nidoran♀","Nidorina","Nidoqueen","Nidoran♂","Nidorino","Nidoking","Clefairy","Clefable","Vulpix","Ninetales",
-      "Jigglypuff","Wigglytuff","Zubat","Golbat","Oddish","Gloom","Vileplume","Paras","Parasect","Venonat","Venomoth",
-      "Diglett","Dugtrio","Meowth","Persian","Psyduck","Golduck","Mankey","Primeape","Growlithe","Arcanine",
-      "Poliwag","Poliwhirl","Poliwrath","Abra","Kadabra","Alakazam","Machop","Machoke","Machamp","Bellsprout",
-      "Weepinbell","Victreebel","Tentacool","Tentacruel","Geodude","Graveler","Golem","Ponyta","Rapidash","Slowpoke",
-      "Slowbro","Magnemite","Magneton","Farfetch'd","Doduo","Dodrio","Seel","Dewgong","Grimer","Muk","Shellder",
-      "Cloyster","Gastly","Haunter","Gengar","Onix","Drowzee","Hypno","Krabby","Kingler","Voltorb","Electrode",
-      "Exeggcute","Exeggutor","Cubone","Marowak","Hitmonlee","Hitmonchan","Lickitung","Koffing","Weezing","Rhyhorn",
-      "Rhydon","Chansey","Tangela","Kangaskhan","Horsea","Seadra","Goldeen","Seaking","Staryu","Starmie","Mr. Mime",
-      "Scyther","Jynx","Electabuzz","Magmar","Pinsir","Tauros","Magikarp","Gyarados","Lapras","Ditto","Eevee",
-      "Vaporeon","Jolteon","Flareon","Porygon","Omanyte","Omastar","Kabuto","Kabutops","Aerodactyl","Snorlax",
-      "Articuno","Zapdos","Moltres","Dratini","Dragonair","Dragonite","Mewtwo","Mew"
+    // Tutti i Pokémon, in ordine di Pokédex Nazionale (numero = posizione + 1)
+    const POKEMON = [
+      // 1ª generazione - Kanto
+      "Bulbasaur","Ivysaur","Venusaur","Charmander","Charmeleon","Charizard","Squirtle","Wartortle","Blastoise","Caterpie",
+      "Metapod","Butterfree","Weedle","Kakuna","Beedrill","Pidgey","Pidgeotto","Pidgeot","Rattata","Raticate",
+      "Spearow","Fearow","Ekans","Arbok","Pikachu","Raichu","Sandshrew","Sandslash","Nidoran♀","Nidorina",
+      "Nidoqueen","Nidoran♂","Nidorino","Nidoking","Clefairy","Clefable","Vulpix","Ninetales","Jigglypuff","Wigglytuff",
+      "Zubat","Golbat","Oddish","Gloom","Vileplume","Paras","Parasect","Venonat","Venomoth","Diglett",
+      "Dugtrio","Meowth","Persian","Psyduck","Golduck","Mankey","Primeape","Growlithe","Arcanine","Poliwag",
+      "Poliwhirl","Poliwrath","Abra","Kadabra","Alakazam","Machop","Machoke","Machamp","Bellsprout","Weepinbell",
+      "Victreebel","Tentacool","Tentacruel","Geodude","Graveler","Golem","Ponyta","Rapidash","Slowpoke","Slowbro",
+      "Magnemite","Magneton","Farfetch'd","Doduo","Dodrio","Seel","Dewgong","Grimer","Muk","Shellder",
+      "Cloyster","Gastly","Haunter","Gengar","Onix","Drowzee","Hypno","Krabby","Kingler","Voltorb",
+      "Electrode","Exeggcute","Exeggutor","Cubone","Marowak","Hitmonlee","Hitmonchan","Lickitung","Koffing","Weezing",
+      "Rhyhorn","Rhydon","Chansey","Tangela","Kangaskhan","Horsea","Seadra","Goldeen","Seaking","Staryu",
+      "Starmie","Mr. Mime","Scyther","Jynx","Electabuzz","Magmar","Pinsir","Tauros","Magikarp","Gyarados",
+      "Lapras","Ditto","Eevee","Vaporeon","Jolteon","Flareon","Porygon","Omanyte","Omastar","Kabuto",
+      "Kabutops","Aerodactyl","Snorlax","Articuno","Zapdos","Moltres","Dratini","Dragonair","Dragonite","Mewtwo",
+      "Mew",
+      // 2ª generazione - Johto
+      "Chikorita","Bayleef","Meganium","Cyndaquil","Quilava","Typhlosion","Totodile","Croconaw","Feraligatr","Sentret",
+      "Furret","Hoothoot","Noctowl","Ledyba","Ledian","Spinarak","Ariados","Crobat","Chinchou","Lanturn",
+      "Pichu","Cleffa","Igglybuff","Togepi","Togetic","Natu","Xatu","Mareep","Flaaffy","Ampharos",
+      "Bellossom","Marill","Azumarill","Sudowoodo","Politoed","Hoppip","Skiploom","Jumpluff","Aipom","Sunkern",
+      "Sunflora","Yanma","Wooper","Quagsire","Espeon","Umbreon","Murkrow","Slowking","Misdreavus","Unown",
+      "Wobbuffet","Girafarig","Pineco","Forretress","Dunsparce","Gligar","Steelix","Snubbull","Granbull","Qwilfish",
+      "Scizor","Shuckle","Heracross","Sneasel","Teddiursa","Ursaring","Slugma","Magcargo","Swinub","Piloswine",
+      "Corsola","Remoraid","Octillery","Delibird","Mantine","Skarmory","Houndour","Houndoom","Kingdra","Phanpy",
+      "Donphan","Porygon2","Stantler","Smeargle","Tyrogue","Hitmontop","Smoochum","Elekid","Magby","Miltank",
+      "Blissey","Raikou","Entei","Suicune","Larvitar","Pupitar","Tyranitar","Lugia","Ho-Oh","Celebi",
+      // 3ª generazione - Hoenn
+      "Treecko","Grovyle","Sceptile","Torchic","Combusken","Blaziken","Mudkip","Marshtomp","Swampert","Poochyena",
+      "Mightyena","Zigzagoon","Linoone","Wurmple","Silcoon","Beautifly","Cascoon","Dustox","Lotad","Lombre",
+      "Ludicolo","Seedot","Nuzleaf","Shiftry","Taillow","Swellow","Wingull","Pelipper","Ralts","Kirlia",
+      "Gardevoir","Surskit","Masquerain","Shroomish","Breloom","Slakoth","Vigoroth","Slaking","Nincada","Ninjask",
+      "Shedinja","Whismur","Loudred","Exploud","Makuhita","Hariyama","Azurill","Nosepass","Skitty","Delcatty",
+      "Sableye","Mawile","Aron","Lairon","Aggron","Meditite","Medicham","Electrike","Manectric","Plusle",
+      "Minun","Volbeat","Illumise","Roselia","Gulpin","Swalot","Carvanha","Sharpedo","Wailmer","Wailord",
+      "Numel","Camerupt","Torkoal","Spoink","Grumpig","Spinda","Trapinch","Vibrava","Flygon","Cacnea",
+      "Cacturne","Swablu","Altaria","Zangoose","Seviper","Lunatone","Solrock","Barboach","Whiscash","Corphish",
+      "Crawdaunt","Baltoy","Claydol","Lileep","Cradily","Anorith","Armaldo","Feebas","Milotic","Castform",
+      "Kecleon","Shuppet","Banette","Duskull","Dusclops","Tropius","Chimecho","Absol","Wynaut","Snorunt",
+      "Glalie","Spheal","Sealeo","Walrein","Clamperl","Huntail","Gorebyss","Relicanth","Luvdisc","Bagon",
+      "Shelgon","Salamence","Beldum","Metang","Metagross","Regirock","Regice","Registeel","Latias","Latios",
+      "Kyogre","Groudon","Rayquaza","Jirachi","Deoxys",
+      // 4ª generazione - Sinnoh
+      "Turtwig","Grotle","Torterra","Chimchar","Monferno","Infernape","Piplup","Prinplup","Empoleon","Starly",
+      "Staravia","Staraptor","Bidoof","Bibarel","Kricketot","Kricketune","Shinx","Luxio","Luxray","Budew",
+      "Roserade","Cranidos","Rampardos","Shieldon","Bastiodon","Burmy","Wormadam","Mothim","Combee","Vespiquen",
+      "Pachirisu","Buizel","Floatzel","Cherubi","Cherrim","Shellos","Gastrodon","Ambipom","Drifloon","Drifblim",
+      "Buneary","Lopunny","Mismagius","Honchkrow","Glameow","Purugly","Chingling","Stunky","Skuntank","Bronzor",
+      "Bronzong","Bonsly","Mime Jr.","Happiny","Chatot","Spiritomb","Gible","Gabite","Garchomp","Munchlax",
+      "Riolu","Lucario","Hippopotas","Hippowdon","Skorupi","Drapion","Croagunk","Toxicroak","Carnivine","Finneon",
+      "Lumineon","Mantyke","Snover","Abomasnow","Weavile","Magnezone","Lickilicky","Rhyperior","Tangrowth","Electivire",
+      "Magmortar","Togekiss","Yanmega","Leafeon","Glaceon","Gliscor","Mamoswine","Porygon-Z","Gallade","Probopass",
+      "Dusknoir","Froslass","Rotom","Uxie","Mesprit","Azelf","Dialga","Palkia","Heatran","Regigigas",
+      "Giratina","Cresselia","Phione","Manaphy","Darkrai","Shaymin","Arceus",
+      // 5ª generazione - Unima
+      "Victini","Snivy","Servine","Serperior","Tepig","Pignite","Emboar","Oshawott","Dewott","Samurott",
+      "Patrat","Watchog","Lillipup","Herdier","Stoutland","Purrloin","Liepard","Pansage","Simisage","Pansear",
+      "Simisear","Panpour","Simipour","Munna","Musharna","Pidove","Tranquill","Unfezant","Blitzle","Zebstrika",
+      "Roggenrola","Boldore","Gigalith","Woobat","Swoobat","Drilbur","Excadrill","Audino","Timburr","Gurdurr",
+      "Conkeldurr","Tympole","Palpitoad","Seismitoad","Throh","Sawk","Sewaddle","Swadloon","Leavanny","Venipede",
+      "Whirlipede","Scolipede","Cottonee","Whimsicott","Petilil","Lilligant","Basculin","Sandile","Krokorok","Krookodile",
+      "Darumaka","Darmanitan","Maractus","Dwebble","Crustle","Scraggy","Scrafty","Sigilyph","Yamask","Cofagrigus",
+      "Tirtouga","Carracosta","Archen","Archeops","Trubbish","Garbodor","Zorua","Zoroark","Minccino","Cinccino",
+      "Gothita","Gothorita","Gothitelle","Solosis","Duosion","Reuniclus","Ducklett","Swanna","Vanillite","Vanillish",
+      "Vanilluxe","Deerling","Sawsbuck","Emolga","Karrablast","Escavalier","Foongus","Amoonguss","Frillish","Jellicent",
+      "Alomomola","Joltik","Galvantula","Ferroseed","Ferrothorn","Klink","Klang","Klinklang","Tynamo","Eelektrik",
+      "Eelektross","Elgyem","Beheeyem","Litwick","Lampent","Chandelure","Axew","Fraxure","Haxorus","Cubchoo",
+      "Beartic","Cryogonal","Shelmet","Accelgor","Stunfisk","Mienfoo","Mienshao","Druddigon","Golett","Golurk",
+      "Pawniard","Bisharp","Bouffalant","Rufflet","Braviary","Vullaby","Mandibuzz","Heatmor","Durant","Deino",
+      "Zweilous","Hydreigon","Larvesta","Volcarona","Cobalion","Terrakion","Virizion","Tornadus","Thundurus","Reshiram",
+      "Zekrom","Landorus","Kyurem","Keldeo","Meloetta","Genesect",
+      // 6ª generazione - Kalos
+      "Chespin","Quilladin","Chesnaught","Fennekin","Braixen","Delphox","Froakie","Frogadier","Greninja","Bunnelby",
+      "Diggersby","Fletchling","Fletchinder","Talonflame","Scatterbug","Spewpa","Vivillon","Litleo","Pyroar","Flabébé",
+      "Floette","Florges","Skiddo","Gogoat","Pancham","Pangoro","Furfrou","Espurr","Meowstic","Honedge",
+      "Doublade","Aegislash","Spritzee","Aromatisse","Swirlix","Slurpuff","Inkay","Malamar","Binacle","Barbaracle",
+      "Skrelp","Dragalge","Clauncher","Clawitzer","Helioptile","Heliolisk","Tyrunt","Tyrantrum","Amaura","Aurorus",
+      "Sylveon","Hawlucha","Dedenne","Carbink","Goomy","Sliggoo","Goodra","Klefki","Phantump","Trevenant",
+      "Pumpkaboo","Gourgeist","Bergmite","Avalugg","Noibat","Noivern","Xerneas","Yveltal","Zygarde","Diancie",
+      "Hoopa","Volcanion",
+      // 7ª generazione - Alola
+      "Rowlet","Dartrix","Decidueye","Litten","Torracat","Incineroar","Popplio","Brionne","Primarina","Pikipek",
+      "Trumbeak","Toucannon","Yungoos","Gumshoos","Grubbin","Charjabug","Vikavolt","Crabrawler","Crabominable","Oricorio",
+      "Cutiefly","Ribombee","Rockruff","Lycanroc","Wishiwashi","Mareanie","Toxapex","Mudbray","Mudsdale","Dewpider",
+      "Araquanid","Fomantis","Lurantis","Morelull","Shiinotic","Salandit","Salazzle","Stufful","Bewear","Bounsweet",
+      "Steenee","Tsareena","Comfey","Oranguru","Passimian","Wimpod","Golisopod","Sandygast","Palossand","Pyukumuku",
+      "Tipo Zero","Silvally","Minior","Komala","Turtonator","Togedemaru","Mimikyu","Bruxish","Drampa","Dhelmise",
+      "Jangmo-o","Hakamo-o","Kommo-o","Tapu Koko","Tapu Lele","Tapu Bulu","Tapu Fini","Cosmog","Cosmoem","Solgaleo",
+      "Lunala","Nihilego","Buzzwole","Pheromosa","Xurkitree","Celesteela","Kartana","Guzzlord","Necrozma","Magearna",
+      "Marshadow","Poipole","Naganadel","Stakataka","Blacephalon","Zeraora","Meltan","Melmetal",
+      // 8ª generazione - Galar e Hisui
+      "Grookey","Thwackey","Rillaboom","Scorbunny","Raboot","Cinderace","Sobble","Drizzile","Inteleon","Skwovet",
+      "Greedent","Rookidee","Corvisquire","Corviknight","Blipbug","Dottler","Orbeetle","Nickit","Thievul","Gossifleur",
+      "Eldegoss","Wooloo","Dubwool","Chewtle","Drednaw","Yamper","Boltund","Rolycoly","Carkol","Coalossal",
+      "Applin","Flapple","Appletun","Silicobra","Sandaconda","Cramorant","Arrokuda","Barraskewda","Toxel","Toxtricity",
+      "Sizzlipede","Centiskorch","Clobbopus","Grapploct","Sinistea","Polteageist","Hatenna","Hattrem","Hatterene","Impidimp",
+      "Morgrem","Grimmsnarl","Obstagoon","Perrserker","Cursola","Sirfetch'd","Mr. Rime","Runerigus","Milcery","Alcremie",
+      "Falinks","Pincurchin","Snom","Frosmoth","Stonjourner","Eiscue","Indeedee","Morpeko","Cufant","Copperajah",
+      "Dracozolt","Arctozolt","Dracovish","Arctovish","Duraludon","Dreepy","Drakloak","Dragapult","Zacian","Zamazenta",
+      "Eternatus","Kubfu","Urshifu","Zarude","Regieleki","Regidrago","Glastrier","Spectrier","Calyrex","Wyrdeer",
+      "Kleavor","Ursaluna","Basculegion","Sneasler","Overqwil","Enamorus",
+      // 9ª generazione - Paldea
+      "Sprigatito","Floragato","Meowscarada","Fuecoco","Crocalor","Skeledirge","Quaxly","Quaxwell","Quaquaval","Lechonk",
+      "Oinkologne","Tarountula","Spidops","Nymble","Lokix","Pawmi","Pawmo","Pawmot","Tandemaus","Maushold",
+      "Fidough","Dachsbun","Smoliv","Dolliv","Arboliva","Squawkabilly","Nacli","Naclstack","Garganacl","Charcadet",
+      "Armarouge","Ceruledge","Tadbulb","Bellibolt","Wattrel","Kilowattrel","Maschiff","Mabosstiff","Shroodle","Grafaiai",
+      "Bramblin","Brambleghast","Toedscool","Toedscruel","Klawf","Capsakid","Scovillain","Rellor","Rabsca","Flittle",
+      "Espathra","Tinkatink","Tinkatuff","Tinkaton","Wiglett","Wugtrio","Bombirdier","Finizen","Palafin","Varoom",
+      "Revavroom","Cyclizar","Orthworm","Glimmet","Glimmora","Greavard","Houndstone","Flamigo","Cetoddle","Cetitan",
+      "Veluza","Dondozo","Tatsugiri","Annihilape","Clodsire","Farigiraf","Dudunsparce","Kingambit","Grandizanne","Codaurlante",
+      "Fungofurioso","Crinealato","Alirasenti","Peldisabbia","Solcoferreo","Saccoferreo","Manoferrea","Colloferreo","Falenaferrea","Spineferree",
+      "Frigibax","Arctibax","Baxcalibur","Gimmighoul","Gholdengo","Wo-Chien","Chien-Pao","Ting-Lu","Chi-Yu","Lunaruggente",
+      "Eroeferreo","Koraidon","Miraidon","Acquecrespe","Fogliaferrea","Dipplin","Poltchageist","Sinistcha","Okidogi","Munkidori",
+      "Fezandipiti","Ogerpon","Archaludon","Hydrapple","Vampeaguzze","Furiatonante","Massoferreo","Capoferreo","Terapagos","Pecharunt"
+    ];
+    const TOTAL = POKEMON.length;
+
+    // Nomi inglesi, solo dove diversi dall'italiano: servono alla ricerca
+    const ENGLISH_NAMES = {"772": "Type: Null", "984": "Great Tusk", "985": "Scream Tail", "986": "Brute Bonnet", "987": "Flutter Mane", "988": "Slither Wing", "989": "Sandy Shocks", "990": "Iron Treads", "991": "Iron Bundle", "992": "Iron Hands", "993": "Iron Jugulis", "994": "Iron Moth", "995": "Iron Thorns", "1005": "Roaring Moon", "1006": "Iron Valiant", "1009": "Walking Wake", "1010": "Iron Leaves", "1020": "Gouging Fire", "1021": "Raging Bolt", "1022": "Iron Boulder", "1023": "Iron Crown"};
+
+    // Le generazioni. Quando esce una nuova generazione: aggiungi i nomi sopra e una riga qui
+    const GENERATIONS = [
+      { id: "1", label: "1ª gen · Kanto", from: 1, to: 151 },
+      { id: "2", label: "2ª gen · Johto", from: 152, to: 251 },
+      { id: "3", label: "3ª gen · Hoenn", from: 252, to: 386 },
+      { id: "4", label: "4ª gen · Sinnoh", from: 387, to: 493 },
+      { id: "5", label: "5ª gen · Unima", from: 494, to: 649 },
+      { id: "6", label: "6ª gen · Kalos", from: 650, to: 721 },
+      { id: "7", label: "7ª gen · Alola", from: 722, to: 809 },
+      { id: "8", label: "8ª gen · Galar e Hisui", from: 810, to: 905 },
+      { id: "9", label: "9ª gen · Paldea", from: 906, to: 1025 },
+      { id: "all", label: "Tutte le generazioni", from: 1, to: TOTAL }
     ];
 
     const STORAGE_KEY_PROFILES = "pokedex151_profiles_v1";
     const STORAGE_KEY_ACTIVE = "pokedex151_active_profile_v1";
+    const STORAGE_KEY_GEN = "pokedex151_generation_v1";
 
     let profiles = {};
     let activeProfile = "Il mio Pokédex";
     let currentFilter = "all";
+    let currentGen = GENERATIONS[0];
 
     function loadState() {
       try {
@@ -198,6 +346,9 @@
         activeProfile = Object.keys(profiles)[0];
       }
 
+      const savedGen = localStorage.getItem(STORAGE_KEY_GEN);
+      currentGen = GENERATIONS.find(g => g.id === savedGen) || GENERATIONS[0];
+
       // Controlla se nell'URL c'è un codice condiviso (?code=...)
       const urlParams = new URLSearchParams(window.location.search);
       const sharedCode = urlParams.get("code");
@@ -206,8 +357,8 @@
         const decoded = decodeCollection(sharedCode);
         if (decoded) {
           const targetName = sharedName ? sharedName.trim() : "Profilo dal Link";
-          if (!profiles[targetName] || confirm(`Trovata una collezione nel link (${decoded.length}/151). Vuoi caricarla nel profilo "${targetName}"?`)) {
-            profiles[targetName] = decoded;
+          if (!profiles[targetName] || confirm(`Trovata una collezione nel link (${decoded.length} Pokémon). Vuoi caricarla nel profilo "${targetName}"?`)) {
+            profiles[targetName] = applyCode(sharedCode, decoded, profiles[targetName]);
             activeProfile = targetName;
             saveState();
             showToast(`Collezione "${targetName}" caricata!`);
@@ -223,39 +374,84 @@
       localStorage.setItem(STORAGE_KEY_ACTIVE, activeProfile);
     }
 
-    // Codifica un array di ID (1..151) in una stringa Base64 compatta (19 byte = 152 bit)
+    // Codice: "P2." + un bit per Pokémon (zeri finali tolti) + 1 byte di controllo, in Base64 per URL.
+    // I vecchi codici da 151 Pokémon (19 byte, senza prefisso) continuano a funzionare.
+    const CODE_PREFIX = "P2.";
+
+    function checksum(bytes) {
+      return bytes.reduce((sum, b) => (sum * 31 + b + 7) % 256, 1);
+    }
+
     function encodeCollection(ids) {
-      const bytes = new Uint8Array(19);
-      const set = new Set(ids);
-      for (let i = 1; i <= 151; i++) {
-        if (set.has(i)) {
-          const idx = i - 1;
-          bytes[Math.floor(idx / 8)] |= (1 << (idx % 8));
-        }
-      }
-      let binary = "";
-      for (let b of bytes) binary += String.fromCharCode(b);
-      return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+      const bytes = [];
+      ids.forEach(id => {
+        const idx = id - 1;
+        const pos = Math.floor(idx / 8);
+        while (bytes.length <= pos) bytes.push(0);
+        bytes[pos] |= (1 << (idx % 8));
+      });
+      bytes.push(checksum(bytes));
+      const binary = String.fromCharCode(...bytes);
+      return CODE_PREFIX + btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
     }
 
     function decodeCollection(str) {
       try {
-        let base64 = str.trim().replace(/-/g, "+").replace(/_/g, "/");
+        let text = str.trim();
+        const isNew = text.startsWith(CODE_PREFIX);
+        if (isNew) text = text.slice(CODE_PREFIX.length);
+        let base64 = text.replace(/-/g, "+").replace(/_/g, "/");
         while (base64.length % 4) base64 += "=";
-        const binary = atob(base64);
-        if (binary.length !== 19) return null;
+        const bytes = Array.from(atob(base64), c => c.charCodeAt(0));
+        if (isNew) {
+          if (bytes.length === 0 || bytes.pop() !== checksum(bytes)) return null;
+        } else if (bytes.length !== 19) {
+          return null;
+        }
+        const max = isNew ? TOTAL : 151;
         const ids = [];
-        for (let i = 1; i <= 151; i++) {
+        for (let i = 1; i <= max; i++) {
           const idx = i - 1;
-          const byte = binary.charCodeAt(Math.floor(idx / 8));
-          if ((byte & (1 << (idx % 8))) !== 0) {
-            ids.push(i);
-          }
+          if (((bytes[Math.floor(idx / 8)] || 0) & (1 << (idx % 8))) !== 0) ids.push(i);
         }
         return ids;
       } catch (e) {
         return null;
       }
+    }
+
+    // Un vecchio codice conosce solo i primi 151: le spunte delle altre generazioni restano come sono
+    function applyCode(code, decoded, existing) {
+      if (code.trim().startsWith(CODE_PREFIX)) return decoded;
+      return decoded.concat((existing || []).filter(id => id > 151));
+    }
+
+    function countInGen(gen) {
+      return (profiles[activeProfile] || []).filter(id => id >= gen.from && id <= gen.to).length;
+    }
+
+    function updateGenDropdown() {
+      const select = document.getElementById("genSelect");
+      select.innerHTML = "";
+      GENERATIONS.forEach(gen => {
+        const opt = document.createElement("option");
+        opt.value = gen.id;
+        opt.textContent = `${gen.label} (${countInGen(gen)}/${gen.to - gen.from + 1})`;
+        if (gen === currentGen) opt.selected = true;
+        select.appendChild(opt);
+      });
+    }
+
+    function switchGeneration(id) {
+      currentGen = GENERATIONS.find(g => g.id === id) || GENERATIONS[0];
+      localStorage.setItem(STORAGE_KEY_GEN, currentGen.id);
+      renderGrid();
+      window.scrollTo(0, 0);
+    }
+
+    // Ricerca senza badare a maiuscole e accenti
+    function normalize(text) {
+      return text.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/’/g, "'");
     }
 
     function updateProfileDropdown() {
@@ -264,7 +460,7 @@
       Object.keys(profiles).forEach(name => {
         const opt = document.createElement("option");
         opt.value = name;
-        opt.textContent = `${name} (${profiles[name].length}/151)`;
+        opt.textContent = `${name} (${profiles[name].length}/${TOTAL})`;
         if (name === activeProfile) opt.selected = true;
         select.appendChild(opt);
       });
@@ -344,31 +540,54 @@
     }
 
     function updateProgress() {
-      const count = (profiles[activeProfile] || []).length;
-      const pct = Math.round((count / 151) * 100);
-      document.getElementById("progressText").textContent = `${count} / 151 presi`;
+      const size = currentGen.to - currentGen.from + 1;
+      const count = countInGen(currentGen);
+      const pct = ((count / size) * 100).toFixed(1);
+      updateGenDropdown();
+      document.getElementById("titleNumber").textContent = size;
+      document.getElementById("progressText").textContent = `${count} / ${size}`;
       document.getElementById("progressPercent").textContent = `${pct}%`;
       document.getElementById("progressBar").style.width = `${pct}%`;
     }
 
+    // Se una fonte non risponde si passa alla successiva, poi si riprova da capo dopo una pausa
+    const ART = "pokemon/other/official-artwork";
+    const BALL = "items/dream-world/poke-ball";
+    const IMAGE_SOURCES = [
+      `https://cdn.jsdelivr.net/gh/PokeAPI/sprites@master/sprites/`,
+      `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/`
+    ];
+
+    function loadImage(img, path) {
+      let attempt = 0;
+      const next = () => { img.src = `${IMAGE_SOURCES[attempt % IMAGE_SOURCES.length]}${path}.png`; };
+      img.onload = () => { img.style.visibility = ""; };
+      img.onerror = () => {
+        img.style.visibility = "hidden"; // niente icona rotta mentre si riprova
+        attempt++;
+        if (attempt >= IMAGE_SOURCES.length * 4) return;
+        const newRound = attempt % IMAGE_SOURCES.length === 0;
+        setTimeout(() => { if (img.isConnected) next(); }, newRound ? 3000 * attempt : 0);
+      };
+      next();
+    }
+
     function renderGrid() {
       const grid = document.getElementById("pokemonGrid");
-      const search = document.getElementById("searchInput").value.trim().toLowerCase();
+      const search = normalize(document.getElementById("searchInput").value.trim());
       const caughtSet = new Set(profiles[activeProfile] || []);
 
       updateProgress();
       grid.innerHTML = "";
 
-      POKEMON_151.forEach((name, index) => {
-        const id = index + 1;
+      for (let id = currentGen.from; id <= currentGen.to; id++) {
+        const name = POKEMON[id - 1];
         const isCaught = caughtSet.has(id);
         const numStr = String(id).padStart(3, "0");
 
-        if (currentFilter === "caught" && !isCaught) return;
-        if (currentFilter === "missing" && isCaught) return;
-        if (search && !name.toLowerCase().includes(search) && !String(id).includes(search) && !numStr.includes(search)) return;
-
-        const imgUrl = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${id}.png`;
+        if (currentFilter === "caught" && !isCaught) continue;
+        if (currentFilter === "missing" && isCaught) continue;
+        if (search && !normalize(`${name} ${ENGLISH_NAMES[id] || ""}`).includes(search) && !numStr.includes(search)) continue;
 
         const card = document.createElement("button");
         card.id = `poke-${id}`;
@@ -381,12 +600,13 @@
             <span>#${numStr}</span>
             <span class="check-badge w-5 h-5 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs shadow-sm">✓</span>
           </div>
-          <img src="${imgUrl}" alt="${name}" loading="lazy" class="w-20 h-20 object-contain my-1 pointer-events-none select-none" />
-          <span class="text-xs font-bold text-slate-700 truncate w-full text-center">${name}</span>
+          <img alt="${name}" loading="lazy" class="w-20 h-20 object-contain my-1 pointer-events-none select-none" />
+          <span class="poke-name text-xs font-bold text-slate-700 truncate w-full text-center">${name}</span>
         `;
 
+        loadImage(card.querySelector("img"), `${ART}/${id}`);
         grid.appendChild(card);
-      });
+      }
     }
 
     function openModal(id) {
@@ -434,7 +654,7 @@
         showToast("Codice non valido!");
         return;
       }
-      profiles[activeProfile] = decoded;
+      profiles[activeProfile] = applyCode(raw, decoded, profiles[activeProfile]);
       saveState();
       updateProfileDropdown();
       renderGrid();
@@ -443,7 +663,7 @@
     }
 
     function resetCurrentCollection() {
-      if (confirm(`Vuoi davvero azzerare tutte le spunte di "${activeProfile}"?`)) {
+      if (confirm(`Vuoi davvero azzerare tutte le spunte di "${activeProfile}", in tutte le generazioni?`)) {
         profiles[activeProfile] = [];
         saveState();
         updateProfileDropdown();
@@ -464,6 +684,7 @@
       }, 2200);
     }
 
+    loadImage(document.getElementById("logoBall"), BALL);
     loadState();
     updateProfileDropdown();
     renderGrid();
