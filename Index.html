@@ -131,6 +131,11 @@
     .sync-dot.saving { background: #fcd34d; }
     .sync-dot.error { background: #f87171; }
     #cloudBox { background: #ecfdf5; border: 1px solid #a7f3d0; border-radius: 12px; padding: 12px; margin-bottom: 14px; font-size: 12px; }
+    #saveBtn { position: fixed; right: 14px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 45; background: #55b685; border: 1px solid #6ad09d; color: #0f172a; border-radius: 999px; padding: 12px 18px; font-size: 13px; font-weight: 800; box-shadow: 0 6px 20px rgba(0, 0, 0, .45); }
+    #saveBtn.ok { background: #202939; border-color: #364153; color: #6ad09d; }
+    #saveBtn.error { background: #fcd34d; border-color: #fcd34d; }
+    #saveBtn:disabled { opacity: .7; }
+    #toast { bottom: calc(76px + env(safe-area-inset-bottom)); }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen pb-20 font-sans">
@@ -215,6 +220,7 @@
       <div id="cloudBox" hidden>
         <div class="font-bold text-slate-800">Salvataggio online</div>
         <div id="cloudStatus" class="text-slate-600 mt-0.5"></div>
+        <div id="cloudSummary" class="text-slate-700 font-semibold mt-1 whitespace-pre-line"></div>
         <div id="cloudOn" class="mt-2">
           <label for="myCode" class="block font-bold text-slate-700 mb-1">Il tuo codice personale (tienilo per te):</label>
           <div class="flex gap-2">
@@ -227,7 +233,7 @@
       </div>
 
       <p class="text-xs text-slate-600 mb-3">
-        Qui sotto trovi una <strong>copia da condividere</strong> del profilo attuale: Pokémon e carte com'erano in questo momento. Chi la apre vede la tua collezione ma non può modificarla.
+        Qui sotto trovi una <strong>copia da condividere</strong> del profilo attuale: Pokémon e carte com'erano in questo momento. Chi la apre non modifica la tua collezione. Per i tuoi altri dispositivi non usare questo link: apri la pagina ed entra con il tuo codice.
       </p>
 
       <div class="space-y-3">
@@ -287,6 +293,9 @@
     </div>
     <div id="cardsBody" class="cv-wrap" style="padding-top:0;padding-bottom:80px"></div>
   </section>
+
+  <!-- Tasto Salva, sempre visibile -->
+  <button id="saveBtn" type="button" onclick="saveNow()" class="off" hidden>💾 Salva</button>
 
   <!-- Accesso con il codice personale -->
   <div id="loginModal" class="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm hidden items-center justify-center p-4">
@@ -792,6 +801,13 @@
         return;
       }
       const decoded = decodeCollection(raw);
+      if (!decoded && cloudReady && !raw.startsWith(CODE_PREFIX)) {
+        // Probabilmente è il codice personale, scritto nel campo sbagliato
+        if (account) { showToast("Per usare un altro codice personale premi Esci, poi Entra."); return; }
+        openLogin();
+        document.getElementById("loginCode").value = raw;
+        return;
+      }
       if (!decoded) {
         showToast("Copia non valida!");
         return;
@@ -1197,23 +1213,28 @@
     }
 
     /* ---------- Salvataggio online (Firebase Firestore) ---------- */
-    // Il codice personale non viene mai inviato: da esso si ricava l'indirizzo segreto del documento.
+    // Un documento per ogni codice: pokedex/{codice} -> profili -> {nome} -> pokemon, carte
     const STORAGE_KEY_SYNC = "pokedex151_sync_v1";
     const cloudReady = !!(FIREBASE_CONFIG.apiKey && FIREBASE_CONFIG.projectId);
     const MIN_CODE = 6;
-    let account = null;     // { code, docId, base } — base = ultimo stato condiviso con Firebase
+    let account = null;     // { code, base, picked, v } — base = ultimo stato condiviso con Firebase
     let syncTimer = null;
     let syncRunning = null;
     let syncState = "off";  // off | saving | ok | error
     try { account = JSON.parse(localStorage.getItem(STORAGE_KEY_SYNC)); } catch (e) { account = null; }
+    // Dispositivi collegati con la prima versione: si riparte unendo tutto, così non si perde nulla
+    if (account && account.v !== 2) account = { v: 2, code: account.code, base: null };
 
-    const cleanCode = text => text.trim().toLowerCase().replace(/\s+/g, " ");
+    // La tastiera del telefono cambia apostrofi, virgolette e trattini: qui tornano quelli semplici
+    const cleanCode = text => text.normalize("NFC")
+      .replace(/[\u2018\u2019\u201B\u2032]/g, "'").replace(/[\u201C\u201D\u2033]/g, '"').replace(/[\u2010-\u2015\u2212]/g, "-").replace(/\u2026/g, "...")
+      .trim().toLowerCase().replace(/\s+/g, " ");
     const saveAccount = () => account
       ? localStorage.setItem(STORAGE_KEY_SYNC, JSON.stringify(account))
       : localStorage.removeItem(STORAGE_KEY_SYNC);
 
-    // Calcolo volutamente lento: rende impraticabile provare codici a raffica
-    async function codeToDocId(code) {
+    // Indirizzo usato dalla prima versione: serve solo a recuperare i salvataggi vecchi
+    async function legacyDocId(code) {
       const enc = new TextEncoder();
       const key = await crypto.subtle.importKey("raw", enc.encode(code), "PBKDF2", false, ["deriveBits"]);
       const bits = await crypto.subtle.deriveBits(
@@ -1222,7 +1243,7 @@
     }
 
     async function firestore(docId, query = {}, body) {
-      const url = new URL(`https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/pokedex/${docId}`);
+      const url = new URL(`https://firestore.googleapis.com/v1/projects/${FIREBASE_CONFIG.projectId}/databases/(default)/documents/pokedex/${encodeURIComponent(docId)}`);
       url.search = new URLSearchParams({ key: FIREBASE_CONFIG.apiKey, ...query });
       const ctrl = new AbortController();
       const timer = setTimeout(() => ctrl.abort(), 20000);
@@ -1236,8 +1257,40 @@
       }
     }
 
+    // Forma leggibile nella console di Firebase: "025 Pikachu", "sv03-001"
+    const toStrings = list => ({ arrayValue: { values: list.map(v => ({ stringValue: v })) } });
+    const fromStrings = field => (field?.arrayValue?.values || []).map(v => v.stringValue);
+
+    function toFields(state) {
+      const profili = {};
+      Object.keys(state.profiles).forEach(name => {
+        const cards = state.cards[name] || [];
+        profili[name] = { mapValue: { fields: {
+          pokemon: toStrings([...state.profiles[name]].sort((a, b) => a - b).map(id => `${String(id).padStart(3, "0")} ${POKEMON[id - 1]}`)),
+          carte: toStrings([...cards].sort((a, b) => a.localeCompare(b, "it", { numeric: true })))
+        } } };
+      });
+      return {
+        profili: { mapValue: { fields: profili } },
+        profiloAttivo: { stringValue: activeProfile },
+        aggiornato: { timestampValue: new Date().toISOString() }
+      };
+    }
+
+    function fromFields(fields) {
+      if (fields.data) return JSON.parse(fields.data.stringValue); // prima versione
+      const state = { profiles: {}, cards: {}, active: fields.profiloAttivo?.stringValue };
+      Object.entries(fields.profili?.mapValue?.fields || {}).forEach(([name, value]) => {
+        const f = value.mapValue?.fields || {};
+        state.profiles[name] = fromStrings(f.pokemon).map(v => parseInt(v, 10)).filter(id => id >= 1 && id <= TOTAL);
+        const cards = fromStrings(f.carte);
+        if (cards.length) state.cards[name] = cards;
+      });
+      return state;
+    }
+
     // null = il documento non esiste
-    async function pullRemote(docId) {
+    async function pullDoc(docId) {
       const res = await firestore(docId);
       if (res.status === 404) {
         // 404 anche se manca l'intero database: in quel caso è un errore, non un codice nuovo
@@ -1247,14 +1300,22 @@
       }
       if (!res.ok) throw new Error(res.status);
       const doc = await res.json();
-      return { state: JSON.parse(doc.fields.data.stringValue), version: doc.updateTime };
+      return { state: fromFields(doc.fields || {}), version: doc.updateTime };
+    }
+
+    // Se il codice esiste solo nella vecchia forma, lo restituisce senza versione: verrà riscritto in quella nuova
+    async function pullRemote(code) {
+      const doc = await pullDoc(code);
+      if (doc) return doc;
+      const old = await pullDoc(await legacyDocId(code));
+      return old && { state: old.state, version: null };
     }
 
     // false = nel frattempo ha salvato un altro dispositivo
     async function pushRemote(docId, state, version) {
       const res = await firestore(docId,
         version ? { "currentDocument.updateTime": version } : { "currentDocument.exists": "false" },
-        { fields: { data: { stringValue: JSON.stringify(state) }, updated: { timestampValue: new Date().toISOString() } } });
+        { fields: toFields(state) });
       if (res.ok) return true;
       const text = await res.text();
       if (res.status === 409 || /FAILED_PRECONDITION|ALREADY_EXISTS|ABORTED/.test(text)) return false;
@@ -1308,27 +1369,42 @@
       if (view.type) renderCards();
     }
 
-    // Scarica, unisce, salva. Una sola sincronizzazione alla volta.
-    function syncNow() {
-      clearTimeout(syncTimer);
-      if (!cloudReady || !account) return Promise.resolve(false);
-      return (syncRunning ||= doSync().finally(() => { syncRunning = null; }));
+    const profileSize = name => (profiles[name] || []).length + (ownedCards[name] || []).length;
+
+    // Al primo collegamento di un dispositivo mostra il profilo in uso sull'altro, o il più pieno
+    function pickProfile(preferred) {
+      const best = profiles[preferred] && profileSize(preferred) ? preferred
+        : Object.keys(profiles).reduce((a, b) => profileSize(b) > profileSize(a) ? b : a, activeProfile);
+      if (best === activeProfile) return;
+      activeProfile = best;
+      localStorage.setItem(STORAGE_KEY_ACTIVE, activeProfile);
+      updateProfileDropdown();
+      renderGrid();
+      if (view.type) renderCards();
     }
 
-    async function doSync() {
+    // Scarica, unisce, salva. Una sola sincronizzazione alla volta.
+    function syncNow(quiet) {
+      clearTimeout(syncTimer);
+      if (!cloudReady || !account) return Promise.resolve(false);
+      return (syncRunning ||= doSync(quiet === true).finally(() => { syncRunning = null; }));
+    }
+
+    async function doSync(quiet) {
       const me = account;
-      setSyncState("saving");
+      if (!quiet) setSyncState("saving");
       try {
         for (let attempt = 0; attempt < 5; attempt++) {
-          const remote = await pullRemote(me.docId);
+          const remote = await pullRemote(me.code);
           if (account !== me) return false;
           const remoteState = remote ? remote.state : { profiles: {}, cards: {} };
           // Se il documento è sparito si ricrea con tutto quello che c'è qui
           const merged = mergeStates(remote ? me.base : null, localState(), remoteState);
           applyState(merged);
+          if (!me.picked) { pickProfile(remoteState.active); me.picked = true; }
           if (remote) { me.base = remoteState; saveAccount(); }
-          if (remote && sameState(merged, remoteState)) { finish(); return true; }
-          if (await pushRemote(me.docId, merged, remote?.version)) {
+          if (remote?.version && sameState(merged, remoteState)) { finish(); return true; }
+          if (await pushRemote(me.code, merged, remote?.version)) {
             if (account !== me) return false;
             me.base = JSON.parse(JSON.stringify(merged));
             saveAccount();
@@ -1340,12 +1416,14 @@
       } catch (e) {
         if (account === me) {
           setSyncState("error");
+          if (e.message === "403") document.getElementById("cloudStatus").textContent = "Firebase rifiuta il salvataggio: controlla di aver pubblicato le regole nuove. I dati sono al sicuro qui.";
           clearTimeout(syncTimer);
           syncTimer = setTimeout(syncNow, 30000);
         }
         return false;
       }
       function finish() {
+        me.savedAt = Date.now();
         setSyncState("ok");
         if (!sameState(localState(), me.base)) scheduleSync(); // spunte messe durante il salvataggio
       }
@@ -1367,11 +1445,37 @@
         error: "Non riesco a salvare online. I dati sono al sicuro qui e riprovo da solo."
       }[state];
       document.getElementById("cloudStatus").textContent = label;
+      updateCloudSummary();
+      const save = document.getElementById("saveBtn");
+      save.className = state;
+      save.textContent = { off: "💾 Salva", saving: "💾 Salva", ok: "Salvato ✓", error: "⚠️ Riprova a salvare" }[state];
       document.getElementById("syncDot").className = `sync-dot ${state}`;
       document.getElementById("syncDot").title = label;
     }
 
+    // Riepilogo da confrontare tra i dispositivi: con lo stesso codice deve essere uguale
+    function updateCloudSummary() {
+      const box = document.getElementById("cloudSummary");
+      if (!account?.base) { box.textContent = ""; return; }
+      const { profiles: p, cards: c } = account.base;
+      const lines = Object.keys(p).map(name => `${name}: ${p[name].length} Pokémon, ${(c[name] || []).length} carte`);
+      const time = account.savedAt ? ` (ore ${new Date(account.savedAt).toLocaleTimeString("it-IT", { hour: "2-digit", minute: "2-digit" })})` : "";
+      box.textContent = `Online${time}\n${lines.join("\n")}`;
+    }
+
+    // Tasto Salva: salva subito, oppure chiede il codice se il dispositivo non è collegato
+    async function saveNow() {
+      if (!account) { openLogin(); return; }
+      const btn = document.getElementById("saveBtn");
+      btn.disabled = true;
+      btn.textContent = "Salvo…";
+      const ok = await syncNow();
+      btn.disabled = false;
+      showToast(ok ? "Salvato online!" : "Non riesco a salvare online: i dati restano qui e riprovo da solo.");
+    }
+
     function updateCloudBox() {
+      document.getElementById("saveBtn").hidden = !cloudReady;
       document.getElementById("cloudBox").hidden = !cloudReady;
       document.getElementById("syncDot").hidden = !cloudReady;
       document.getElementById("cloudOn").hidden = !account;
@@ -1399,22 +1503,22 @@
       const error = document.getElementById("loginError");
       const buttons = document.querySelectorAll("#loginModal button");
       const code = cleanCode(document.getElementById("loginCode").value);
+      if (/[\/]|^__.*__$/.test(code)) { error.textContent = "Il codice non può contenere il simbolo /."; return; }
       if (code.length < MIN_CODE) { error.textContent = `Il codice deve avere almeno ${MIN_CODE} caratteri.`; return; }
       error.textContent = "Un momento…";
       buttons.forEach(b => { b.disabled = true; });
       try {
-        const docId = await codeToDocId(code);
-        const remote = await pullRemote(docId);
+        const remote = await pullRemote(code);
         if (create && remote) { error.textContent = "Questo codice esiste già. Se è tuo premi Entra, altrimenti scegline un altro."; return; }
         if (!create && !remote) { error.textContent = "Codice non trovato. Controlla di averlo scritto bene, oppure premi Crea se è la prima volta."; return; }
-        if (create && !(await pushRemote(docId, localState()))) { error.textContent = "Questo codice esiste già: scegline un altro."; return; }
-        account = { code, docId, base: create ? localState() : null };
+        if (create && !(await pushRemote(code, localState()))) { error.textContent = "Questo codice esiste già: scegline un altro."; return; }
+        account = { v: 2, code, base: create ? localState() : null, picked: create };
         saveAccount();
         navigator.storage?.persist?.(); // chiede al browser di non cancellare i dati
         updateCloudBox();
         closeModal("loginModal");
         const ok = await syncNow();
-        showToast(ok ? (create ? "Codice creato, tutto salvato online!" : "Bentornato! Collezione caricata.") : "Codice riconosciuto, riprovo a salvare.");
+        showToast(ok ? (create ? "Codice creato, tutto salvato online!" : `Bentornato! Profilo "${activeProfile}": ${profiles[activeProfile].length} Pokémon e ${(ownedCards[activeProfile] || []).length} carte.`) : "Codice riconosciuto, riprovo a salvare.");
       } catch (e) {
         error.textContent = e.message === "403" ? "Firebase rifiuta l'accesso: controlla di aver pubblicato le regole."
           : e.message === "database" ? "Il database Firestore non è ancora stato creato."
@@ -1450,6 +1554,8 @@
       if (!cloudReady) return;
       if (account) syncNow(); else openLogin();
       window.addEventListener("online", syncNow);
+      // Con la pagina aperta, ogni 30 secondi prende le novità degli altri dispositivi
+      setInterval(() => { if (account && document.visibilityState === "visible" && syncState === "ok") syncNow(true); }, 30000);
       document.addEventListener("visibilitychange", () => {
         // Uscendo salva subito; rientrando prende le novità degli altri dispositivi
         if (account && (document.visibilityState === "visible" || !sameState(localState(), account.base || { profiles: {}, cards: {} }))) syncNow();
