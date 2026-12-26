@@ -60,6 +60,57 @@
     html.dark .poke-card .poke-name { color: #f1f5f9; }
     html.dark .poke-card.caught { background-color: #17382f; border-color: #55b685; }
     html.dark .poke-card:not(.caught) .check-badge { opacity: 1; transform: none; background: transparent; color: transparent; border: 1px solid #475569; box-shadow: none; }
+
+    /* ---------- Sezione carte ---------- */
+    .poke-card, .tcg-card { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; touch-action: manipulation; }
+    #cardsView { position: fixed; inset: 0; z-index: 40; background: #111729; color: #f1f5f9; overflow-y: auto; overscroll-behavior: contain; }
+    #cardsView[hidden] { display: none; }
+    #cardsView .cv-wrap { max-width: 56rem; margin: 0 auto; padding: 12px; }
+    #cardsView .cv-top { position: sticky; top: 0; z-index: 2; background: #111729; border-bottom: 1px solid #263044; }
+    #cardsView .cv-row { display: flex; align-items: center; gap: 8px; }
+    #cardsView .cv-title { flex: 1; min-width: 0; font-size: 1.125rem; font-weight: 800; line-height: 1.2; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    #cardsView .cv-pill { background: #202939; border: 1px solid #364153; border-radius: 999px; padding: 6px 12px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+    #cardsView .cv-back { width: 36px; height: 36px; border-radius: 999px; background: #202939; border: 1px solid #364153; font-size: 22px; line-height: 1; flex-shrink: 0; }
+    #cardsView .cv-track { height: 10px; border-radius: 999px; background: #202939; border: 1px solid #374151; overflow: hidden; margin: 10px 0; }
+    #cardsView .cv-bar { height: 100%; width: 0; background: #55b685; transition: width .3s; }
+    #cardsView select { width: 100%; background: #202939; border: 1px solid #374151; color: #f1f5f9; border-radius: 8px; padding: 8px 10px; font-size: 12px; font-weight: 700; }
+    #cardsView [hidden] { display: none; }
+    #cardsView input { width: 100%; background: #202939; border: 1px solid #374151; color: #f1f5f9; border-radius: 12px; padding: 10px 14px; font-size: 14px; outline: none; }
+    #cardsView input:focus { border-color: #55b685; }
+    #cardsView .cv-filters { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+    #cardsView .cv-filters button { background: #202939; border: 1px solid #374151; color: #cbd5e1; border-radius: 12px; padding: 9px 4px; font-size: 12px; font-weight: 700; }
+    #cardsView .cv-filters button[aria-pressed="true"] { background: #55b685; border-color: #6ad09d; color: #0f172a; }
+    .set-head { display: flex; align-items: center; gap: 8px; margin: 18px 0 8px; font-size: 14px; font-weight: 800; }
+    .set-head img { width: 22px; height: 22px; object-fit: contain; }
+    .set-head .set-name { flex: 1; min-width: 0; }
+    .set-head .set-count { color: #97a2b6; font-size: 12px; white-space: nowrap; }
+    .set-head.complete .set-count { color: #6ad09d; }
+    .tcg-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    @media (min-width: 640px) { .tcg-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+    .tcg-card { position: relative; background: #1b2434; border: 1px solid #313b4d; border-radius: 12px; padding: 6px; transition: transform .12s ease; }
+    .tcg-card:active { transform: scale(0.96); }
+    .tcg-card .art { position: relative; aspect-ratio: 245 / 337; border-radius: 6px; overflow: hidden; background: #202939; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 11px; color: #97a2b6; padding: 4px; }
+    .tcg-card .art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .tcg-card:not(.owned) .art img { filter: grayscale(70%); opacity: 0.55; }
+    .tcg-card.owned { background: #17382f; border-color: #55b685; }
+    .tcg-card .cap { display: block; margin-top: 5px; font-size: 11px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .tcg-card .num { display: block; font-size: 10px; font-weight: 700; color: #97a2b6; }
+    .tcg-card .tick { position: absolute; top: 10px; right: 10px; width: 20px; height: 20px; border-radius: 999px; font-size: 12px; line-height: 18px; text-align: center; border: 1px solid #94a3b8; background: rgba(17, 23, 41, .65); color: transparent; }
+    .tcg-card.owned .tick { background: #10b981; border-color: #10b981; color: #fff; }
+    .cv-msg { text-align: center; color: #97a2b6; font-size: 14px; padding: 48px 16px; }
+    .cv-msg button { display: block; margin: 14px auto 0; background: #55b685; color: #0f172a; font-weight: 700; border-radius: 12px; padding: 10px 18px; }
+    .set-row { display: block; width: 100%; text-align: left; background: #1b2434; border: 1px solid #313b4d; border-radius: 14px; padding: 11px 12px; margin-top: 8px; }
+    .set-row.started { border-color: #55b685; }
+    .set-row.complete { background: #17382f; }
+    .set-row-top { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; }
+    .set-row-top img { width: 22px; height: 22px; object-fit: contain; }
+    .set-row .set-name { flex: 1; min-width: 0; }
+    .set-row .set-count { color: #97a2b6; font-size: 12px; }
+    .set-row.started .set-count { color: #6ad09d; }
+    .set-track { display: block; height: 5px; border-radius: 999px; background: #202939; margin-top: 9px; overflow: hidden; }
+    .set-bar { display: block; height: 100%; background: #55b685; }
+    #setsBtn { width: 100%; background: #202939; border: 1px solid #374151; color: #f1f5f9; border-radius: 12px; padding: 10px; font-size: 12px; font-weight: 700; margin-bottom: 10px; }
+    .set-head[hidden] + .tcg-grid { margin-top: 14px; }
   </style>
 </head>
 <body class="bg-slate-100 text-slate-800 min-h-screen pb-20 font-sans">
@@ -126,6 +177,9 @@
       </div>
     </div>
 
+    <button id="setsBtn" type="button" onclick="openSets()">🃏 Le mie carte per espansione</button>
+    <p class="text-xs text-slate-400 text-center mb-3">Tieni premuto un Pokémon per vedere le sue carte</p>
+
     <!-- Griglia Pokémon -->
     <div id="pokemonGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-2.5"></div>
   </main>
@@ -139,7 +193,7 @@
       </div>
 
       <p class="text-xs text-slate-600 mb-3">
-        Ogni profilo ha un <strong>codice univoco</strong> che racchiude tutti i Pokémon spuntati, di ogni generazione. Condividilo o salvalo per non perdere mai i tuoi progressi (anche cambiando telefono!).
+        Ogni profilo ha un <strong>codice univoco</strong> che racchiude tutti i Pokémon spuntati, di ogni generazione, e le carte che hai. Condividilo o salvalo per non perdere mai i tuoi progressi (anche cambiando telefono!).
       </p>
 
       <div class="space-y-3">
@@ -176,6 +230,29 @@
       </div>
     </div>
   </div>
+
+  <!-- Sezione carte: di un Pokémon (tenendolo premuto) o per espansione -->
+  <section id="cardsView" role="dialog" aria-modal="true" aria-labelledby="cardsTitle" hidden>
+    <div class="cv-top">
+      <div class="cv-wrap">
+        <div class="cv-row">
+          <button class="cv-back" onclick="closeCards()" aria-label="Torna al Pokédex">‹</button>
+          <img id="cardsArt" alt="" class="w-9 h-9 object-contain shrink-0" />
+          <h2 id="cardsTitle" class="cv-title"></h2>
+          <span id="cardsPill" class="cv-pill"></span>
+        </div>
+        <div class="cv-track"><div id="cardsBar" class="cv-bar"></div></div>
+        <select id="setSelect" aria-label="Espansione" onchange="selectSet(this.value)"></select>
+        <input id="cardSearch" type="text" oninput="renderCards()" autocomplete="off" />
+        <div class="cv-filters">
+          <button id="cf-all" onclick="setCardFilter('all')" aria-pressed="true">Tutte</button>
+          <button id="cf-owned" onclick="setCardFilter('owned')" aria-pressed="false">Le mie</button>
+          <button id="cf-missing" onclick="setCardFilter('missing')" aria-pressed="false">Mancanti</button>
+        </div>
+      </div>
+    </div>
+    <div id="cardsBody" class="cv-wrap" style="padding-top:0;padding-bottom:80px"></div>
+  </section>
 
   <!-- Toast notifica -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-slate-900 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 z-50"></div>
@@ -349,8 +426,8 @@
       const savedGen = localStorage.getItem(STORAGE_KEY_GEN);
       currentGen = GENERATIONS.find(g => g.id === savedGen) || GENERATIONS[0];
 
-      // Controlla se nell'URL c'è un codice condiviso (?code=...)
-      const urlParams = new URLSearchParams(window.location.search);
+      // Controlla se nell'URL c'è un codice condiviso (#code=... oppure, nei vecchi link, ?code=...)
+      const urlParams = new URLSearchParams(window.location.hash.includes("code=") ? window.location.hash.slice(1) : window.location.search);
       const sharedCode = urlParams.get("code");
       const sharedName = urlParams.get("name");
       if (sharedCode) {
@@ -359,6 +436,7 @@
           const targetName = sharedName ? sharedName.trim() : "Profilo dal Link";
           if (!profiles[targetName] || confirm(`Trovata una collezione nel link (${decoded.length} Pokémon). Vuoi caricarla nel profilo "${targetName}"?`)) {
             profiles[targetName] = applyCode(sharedCode, decoded, profiles[targetName]);
+            applyCards(sharedCode, targetName);
             activeProfile = targetName;
             saveState();
             showToast(`Collezione "${targetName}" caricata!`);
@@ -397,7 +475,8 @@
 
     function decodeCollection(str) {
       try {
-        let text = str.trim();
+        if (decodeCards(str) === false) return null;
+        let text = str.trim().split("~")[0];
         const isNew = text.startsWith(CODE_PREFIX);
         if (isNew) text = text.slice(CODE_PREFIX.length);
         let base64 = text.replace(/-/g, "+").replace(/_/g, "/");
@@ -496,8 +575,10 @@
         showToast("Devi mantenere almeno un profilo.");
         return;
       }
-      if (confirm(`Vuoi davvero eliminare il profilo "${activeProfile}" e tutte le sue spunte?`)) {
+      if (confirm(`Vuoi davvero eliminare il profilo "${activeProfile}" con tutte le sue spunte e carte?`)) {
         delete profiles[activeProfile];
+        delete ownedCards[activeProfile];
+        saveCards();
         activeProfile = Object.keys(profiles)[0];
         saveState();
         updateProfileDropdown();
@@ -605,15 +686,16 @@
         `;
 
         loadImage(card.querySelector("img"), `${ART}/${id}`);
+        addLongPress(card, id);
         grid.appendChild(card);
       }
     }
 
     function openModal(id) {
-      const code = encodeCollection(profiles[activeProfile] || []);
+      const code = encodeCollection(profiles[activeProfile] || []) + encodeCards(ownedCards[activeProfile]);
       const url = new URL(window.location.href);
-      url.searchParams.set("code", code);
-      url.searchParams.set("name", activeProfile);
+      url.search = "";
+      url.hash = new URLSearchParams({ code, name: activeProfile }).toString(); // dopo "#": nessun limite del server
 
       document.getElementById("modalProfileName").textContent = activeProfile;
       document.getElementById("exportCodeInput").value = code;
@@ -655,16 +737,19 @@
         return;
       }
       profiles[activeProfile] = applyCode(raw, decoded, profiles[activeProfile]);
+      const cardCount = applyCards(raw, activeProfile);
       saveState();
       updateProfileDropdown();
       renderGrid();
       closeModal("codeModal");
-      showToast(`Caricati ${decoded.length} Pokémon in "${activeProfile}"!`);
+      showToast(`Caricati ${decoded.length} Pokémon${cardCount ? ` e ${cardCount} carte` : ""} in "${activeProfile}"!`);
     }
 
     function resetCurrentCollection() {
-      if (confirm(`Vuoi davvero azzerare tutte le spunte di "${activeProfile}", in tutte le generazioni?`)) {
+      if (confirm(`Vuoi davvero azzerare tutte le spunte di "${activeProfile}", in tutte le generazioni, e le sue carte?`)) {
         profiles[activeProfile] = [];
+        delete ownedCards[activeProfile];
+        saveCards();
         saveState();
         updateProfileDropdown();
         renderGrid();
@@ -684,8 +769,376 @@
       }, 2200);
     }
 
+    /* ---------- Carte: raccolta di ogni profilo ---------- */
+    const STORAGE_KEY_CARDS = "pokedex151_cards_v1";
+    let ownedCards = {}; // { nomeProfilo: ["sv03-001", ...] }
+    try { ownedCards = JSON.parse(localStorage.getItem(STORAGE_KEY_CARDS)) || {}; } catch (e) { ownedCards = {}; }
+
+    function saveCards() {
+      localStorage.setItem(STORAGE_KEY_CARDS, JSON.stringify(ownedCards));
+    }
+
+    // Parte "carte" del codice: "~" + base64 di [controllo]espansione:num,num;espansione:num
+    function encodeCards(ids) {
+      if (!ids || !ids.length) return "";
+      const sets = {};
+      ids.forEach(id => {
+        const cut = id.lastIndexOf("-");
+        (sets[id.slice(0, cut)] ||= []).push(encodeURIComponent(id.slice(cut + 1)));
+      });
+      const text = Object.entries(sets).map(([set, nums]) => `${set}:${nums.join(",")}`).join(";");
+      const bytes = Array.from(text, c => c.charCodeAt(0));
+      return "~" + btoa(String.fromCharCode(checksum(bytes)) + text).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+    }
+
+    // null = il codice non contiene carte; false = parte carte rovinata
+    function decodeCards(code) {
+      const cut = code.indexOf("~");
+      if (cut < 0) return null;
+      try {
+        let base64 = code.slice(cut + 1).trim().replace(/-/g, "+").replace(/_/g, "/");
+        while (base64.length % 4) base64 += "=";
+        const raw = atob(base64);
+        const text = raw.slice(1);
+        if (!text || raw.charCodeAt(0) !== checksum(Array.from(text, c => c.charCodeAt(0)))) return false;
+        return text.split(";").flatMap(group => {
+          const [set, nums] = group.split(":");
+          return nums.split(",").map(n => `${set}-${decodeURIComponent(n)}`);
+        });
+      } catch (e) {
+        return false;
+      }
+    }
+
+    // Un codice senza carte non tocca quelle già segnate
+    function applyCards(code, profile) {
+      const cards = decodeCards(code);
+      if (cards) { ownedCards[profile] = cards; saveCards(); }
+      return cards ? cards.length : 0;
+    }
+
+    /* ---------- Carte: archivio TCGdex (gratuito, senza chiave) ---------- */
+    const TCG_API = "https://api.tcgdex.net/v2";
+    const cardsCache = {};
+    let setsPromise = null;
+
+    async function getJson(path) {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 20000);
+      try {
+        const res = await fetch(`${TCG_API}/${path}`, { signal: ctrl.signal });
+        if (!res.ok) throw new Error(res.status);
+        return await res.json();
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    // Elenco espansioni in ordine di uscita; nome italiano quando c'è
+    function loadSets() {
+      setsPromise ||= Promise.all([getJson("en/sets"), getJson("it/sets")]).then(([en, it]) => {
+        const italian = new Map(it.map(s => [s.id, s]));
+        return new Map(en.map((s, order) => [s.id, {
+          id: s.id, order,
+          name: (italian.get(s.id)?.name || s.name).trim(),
+          symbol: s.symbol,
+          official: s.cardCount?.official,
+          total: s.cardCount?.total || 0
+        }]));
+      }).catch(e => { setsPromise = null; throw e; });
+      return setsPromise;
+    }
+
+    // Unisce le due lingue: testo e immagine italiani quando ci sono, altrimenti inglesi
+    function mergeCards(en, it) {
+      const cards = new Map(en.map(c => [c.id, { ...c, images: [c.image] }]));
+      it.forEach(c => cards.set(c.id, { ...c, images: [c.image, cards.get(c.id)?.image] }));
+      const list = [...cards.values()];
+      list.forEach(c => { c.images = c.images.filter(Boolean); });
+      return list.sort((a, b) => a.localId.localeCompare(b.localId, "it", { numeric: true }));
+    }
+
+    const isDigital = setId => /^[A-Z]/.test(setId); // Pokémon TCG Pocket: carte non fisiche
+    const setIdOf = cardId => cardId.slice(0, cardId.lastIndexOf("-"));
+
+    // Tutte le carte di un Pokémon, raggruppate per espansione, dalla più recente
+    async function loadPokemonGroups(id) {
+      const [sets, en, it] = await Promise.all([
+        loadSets(), getJson(`en/cards?dexId=eq:${id}`), getJson(`it/cards?dexId=eq:${id}`)
+      ]);
+      const groups = new Map();
+      mergeCards(en, it).forEach(card => {
+        const setId = setIdOf(card.id);
+        if (isDigital(setId)) return;
+        const set = sets.get(setId) || { id: setId, order: 1e6, name: setId };
+        if (!groups.has(setId)) groups.set(setId, { set, cards: [] });
+        groups.get(setId).cards.push(card);
+      });
+      return [...groups.values()].sort((a, b) => b.set.order - a.set.order);
+    }
+
+    // Tutte le carte di un'espansione (non tutte esistono in italiano)
+    async function loadSetGroup(setId) {
+      const [sets, en, it] = await Promise.all([
+        loadSets(), getJson(`en/sets/${setId}`), getJson(`it/sets/${setId}`).catch(() => ({}))
+      ]);
+      return [{ set: sets.get(setId), cards: mergeCards(en.cards || [], it.cards || []) }];
+    }
+
+    async function loadGroups(type, id) {
+      const key = `${type}:${id}`;
+      return (cardsCache[key] ||= await (type === "pokemon" ? loadPokemonGroups(id) : loadSetGroup(id)));
+    }
+
+    /* ---------- Carte: schermata ---------- */
+    // type: "pokemon" (carte di un Pokémon), "sets" (elenco espansioni), "set" (carte di un'espansione)
+    const view = { type: null, id: null, groups: null, sets: null, set: "all", filter: "all" };
+    let setsScroll = 0;
+    const ownedSet = () => new Set(ownedCards[activeProfile] || []);
+
+    function el(tag, className, text) {
+      const node = document.createElement(tag);
+      if (className) node.className = className;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    const $ = id => document.getElementById(id);
+
+    // Ogni schermata è un passo della cronologia: il tasto "indietro" del telefono funziona
+    function openView(type, id) {
+      if (type === "set") setsScroll = $("cardsView").scrollTop;
+      history.pushState({ view: { type, id } }, "");
+      showView({ type, id });
+    }
+    const openCards = id => { if (!view.type) openView("pokemon", id); };
+    const openSets = () => { setsScroll = 0; openView("sets"); };
+    const closeCards = () => history.back();
+
+    window.addEventListener("popstate", e => showView(e.state?.view));
+    document.addEventListener("keydown", e => { if (e.key === "Escape" && view.type) closeCards(); });
+
+    function showView(next) {
+      if (!next && !view.type) return;
+      Object.assign(view, { type: next?.type || null, id: next?.id, groups: null, sets: null, set: "all", filter: "all" });
+      $("cardsView").hidden = !next;
+      document.documentElement.style.overflow = next ? "hidden" : "";
+      if (!next) return;
+      const isPokemon = view.type === "pokemon";
+      $("cardsTitle").textContent = isPokemon ? POKEMON[view.id - 1] : view.type === "sets" ? "Espansioni" : "…";
+      $("cardsArt").hidden = view.type === "set";
+      if (view.type !== "set") loadImage($("cardsArt"), isPokemon ? `${ART}/${view.id}` : BALL);
+      $("setSelect").hidden = !isPokemon;
+      $("cardSearch").hidden = isPokemon;
+      $("cardSearch").value = "";
+      $("cardSearch").placeholder = view.type === "sets" ? "Cerca un'espansione..." : "Cerca una carta per nome o numero...";
+      $("cf-owned").textContent = view.type === "sets" ? "Iniziate" : "Le mie";
+      $("cf-missing").textContent = view.type === "sets" ? "Da iniziare" : "Mancanti";
+      $("cardsView").scrollTop = 0;
+      setCardFilter("all");
+      fetchCards();
+    }
+
+    async function fetchCards() {
+      const { type, id } = view;
+      const current = () => view.type === type && view.id === id;
+      showCardsMessage("Carico le carte…");
+      try {
+        if (type === "sets") {
+          const sets = await loadSets();
+          if (!current()) return;
+          view.sets = [...sets.values()].filter(s => !isDigital(s.id) && s.total).reverse();
+        } else {
+          const groups = await loadGroups(type, id);
+          if (!current()) return;
+          view.groups = groups;
+          if (type === "set") $("cardsTitle").textContent = groups[0].set.name;
+        }
+        renderCards();
+        if (type === "sets") $("cardsView").scrollTop = setsScroll;
+      } catch (e) {
+        if (current()) showCardsMessage("Non riesco a caricare le carte. Controlla la connessione.", true);
+      }
+    }
+
+    function showCardsMessage(text, retry) {
+      const msg = el("div", "cv-msg", text);
+      if (retry) {
+        const btn = el("button", "", "Riprova");
+        btn.onclick = fetchCards;
+        msg.appendChild(btn);
+      }
+      document.getElementById("cardsBody").replaceChildren(msg);
+    }
+
+    function selectSet(setId) { view.set = setId; renderCards(); }
+
+    function setCardFilter(filter) {
+      view.filter = filter;
+      ["all", "owned", "missing"].forEach(f => document.getElementById(`cf-${f}`).setAttribute("aria-pressed", f === filter));
+      renderCards();
+    }
+
+    // Contatore, barra e tendina delle espansioni
+    function updateCardsHeader() {
+      const owned = ownedSet();
+      if (view.type === "sets") {
+        $("cardsPill").textContent = `${owned.size} ${owned.size === 1 ? "carta" : "carte"}`;
+        const total = (view.sets || []).reduce((sum, s) => sum + s.total, 0);
+        $("cardsBar").style.width = total ? `${owned.size / total * 100}%` : "0";
+        return;
+      }
+      const groups = view.groups || [];
+      const count = cards => cards.filter(c => owned.has(c.id)).length;
+      const shown = groups.filter(g => view.set === "all" || g.set.id === view.set).flatMap(g => g.cards);
+      const all = groups.flatMap(g => g.cards);
+      document.getElementById("cardsPill").textContent = view.groups ? `${count(shown)} / ${shown.length}` : "…";
+      document.getElementById("cardsBar").style.width = shown.length ? `${count(shown) / shown.length * 100}%` : "0";
+      const options = [new Option(`Tutte le espansioni (${count(all)}/${all.length})`, "all")];
+      groups.forEach(g => options.push(new Option(`${g.set.name} (${count(g.cards)}/${g.cards.length})`, g.set.id)));
+      const select = document.getElementById("setSelect");
+      select.replaceChildren(...options);
+      select.value = view.set;
+    }
+
+    function renderCards() {
+      updateCardsHeader();
+      if (view.type === "sets") return renderSetList();
+      if (!view.groups) return;
+      const owned = ownedSet();
+      const search = normalize($("cardSearch").value.trim());
+      const body = document.createDocumentFragment();
+      view.groups.forEach(({ set, cards }) => {
+        if (view.set !== "all" && set.id !== view.set) return;
+        const visible = cards.filter(c => view.filter === "all" || owned.has(c.id) === (view.filter === "owned"))
+          .filter(c => !search || normalize(c.name).includes(search) || c.localId.toLowerCase().includes(search));
+        if (!visible.length) return;
+
+        const head = el("div", "set-head");
+        head.hidden = view.type === "set"; // il nome è già nel titolo
+        addSymbol(head, set);
+        head.append(el("span", "set-name", set.name), el("span", "set-count"));
+        head.dataset.set = set.id;
+        const grid = el("div", "tcg-grid");
+        visible.forEach(card => grid.appendChild(buildCard(card, set, owned.has(card.id))));
+        body.append(head, grid);
+      });
+      if (!body.childNodes.length) {
+        const empty = search ? "Nessuna carta trovata."
+          : !view.groups.length ? "Nessuna carta trovata per questo Pokémon."
+          : view.filter === "owned" ? "Non hai ancora segnato carte qui. Tocca una carta per aggiungerla."
+          : "Le hai tutte! 🎉";
+        showCardsMessage(empty);
+        return;
+      }
+      document.getElementById("cardsBody").replaceChildren(body);
+      updateSetCounts();
+    }
+
+    function addSymbol(parent, set) {
+      if (!set.symbol) return;
+      const symbol = el("img");
+      symbol.loading = "lazy"; symbol.alt = "";
+      symbol.onerror = () => symbol.remove();
+      symbol.src = `${set.symbol}.webp`;
+      parent.appendChild(symbol);
+    }
+
+    // Elenco di tutte le espansioni, dalla più recente
+    function renderSetList() {
+      if (!view.sets) return;
+      const counts = {};
+      ownedSet().forEach(id => { const s = setIdOf(id); counts[s] = (counts[s] || 0) + 1; });
+      const search = normalize($("cardSearch").value.trim());
+      const rows = view.sets.filter(s =>
+        (view.filter === "all" || !!counts[s.id] === (view.filter === "owned")) && (!search || normalize(s.name).includes(search))
+      ).map(set => {
+        const n = counts[set.id] || 0;
+        const row = el("button", `set-row${n ? " started" : ""}${n >= set.total ? " complete" : ""}`);
+        row.type = "button";
+        row.onclick = () => openView("set", set.id);
+        const top = el("span", "set-row-top");
+        addSymbol(top, set);
+        top.append(el("span", "set-name", set.name), el("span", "set-count", `${n}/${set.total}`));
+        const track = el("span", "set-track"), bar = el("span", "set-bar");
+        bar.style.width = `${Math.min(100, n / set.total * 100)}%`;
+        track.appendChild(bar);
+        row.append(top, track);
+        return row;
+      });
+      if (rows.length) $("cardsBody").replaceChildren(...rows);
+      else showCardsMessage(view.filter === "owned" && !search ? "Non hai ancora segnato carte." : "Nessuna espansione trovata.");
+    }
+
+    function updateSetCounts() {
+      const owned = ownedSet();
+      document.querySelectorAll("#cardsBody .set-head").forEach(head => {
+        const { cards } = view.groups.find(g => g.set.id === head.dataset.set);
+        const n = cards.filter(c => owned.has(c.id)).length;
+        head.querySelector(".set-count").textContent = `${n}/${cards.length}`;
+        head.classList.toggle("complete", n === cards.length);
+      });
+    }
+
+    function buildCard(card, set, isOwned) {
+      const btn = el("button", `tcg-card${isOwned ? " owned" : ""}`);
+      btn.type = "button";
+      btn.setAttribute("aria-pressed", isOwned);
+      const art = el("div", "art", card.images.length ? "" : "Immagine non disponibile");
+      if (card.images.length) {
+        const img = el("img");
+        img.loading = "lazy"; img.alt = "";
+        let i = 0;
+        img.onerror = () => {
+          if (++i < card.images.length) img.src = `${card.images[i]}/low.webp`;
+          else art.textContent = "Immagine non disponibile";
+        };
+        img.src = `${card.images[0]}/low.webp`;
+        art.appendChild(img);
+      }
+      btn.append(art, el("span", "tick", "✓"), el("span", "cap", card.name),
+        el("span", "num", set.official ? `${card.localId}/${set.official}` : `n. ${card.localId}`));
+      btn.onclick = () => {
+        const owned = ownedSet();
+        const has = !owned.has(card.id);
+        has ? owned.add(card.id) : owned.delete(card.id);
+        ownedCards[activeProfile] = [...owned];
+        saveCards();
+        btn.classList.toggle("owned", has);
+        btn.setAttribute("aria-pressed", has);
+        if (view.filter === "all") { updateCardsHeader(); updateSetCounts(); }
+        else renderCards();
+      };
+      return btn;
+    }
+
+    /* ---------- Pressione prolungata su un Pokémon ---------- */
+    let longPressed = false;
+    document.addEventListener("pointerdown", () => { longPressed = false; }, true);
+    // Il rilascio dopo una pressione lunga non deve contare come tocco
+    document.addEventListener("click", e => {
+      if (longPressed) { longPressed = false; e.preventDefault(); e.stopPropagation(); }
+    }, true);
+
+    function addLongPress(card, id) {
+      let timer = null, x = 0, y = 0;
+      const cancel = () => clearTimeout(timer);
+      const open = () => { cancel(); longPressed = true; navigator.vibrate?.(15); openCards(id); };
+      card.addEventListener("pointerdown", e => {
+        cancel();
+        if (e.button !== 0) return;
+        x = e.clientX; y = e.clientY;
+        timer = setTimeout(open, 450);
+      });
+      card.addEventListener("pointermove", e => { if (Math.hypot(e.clientX - x, e.clientY - y) > 10) cancel(); });
+      ["pointerup", "pointercancel", "pointerleave"].forEach(type => card.addEventListener(type, cancel));
+      card.addEventListener("contextmenu", e => { e.preventDefault(); open(); }); // Android e tasto destro
+    }
+
     loadImage(document.getElementById("logoBall"), BALL);
     loadState();
+    // Link condiviso aperto mentre la pagina è già aperta
+    window.addEventListener("hashchange", () => { if (location.hash.includes("code=")) location.reload(); });
     updateProfileDropdown();
     renderGrid();
   </script>
